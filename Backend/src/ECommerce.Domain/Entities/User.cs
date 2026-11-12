@@ -15,7 +15,7 @@ public class User
     {
     }
 
-    private User(Guid id, string name, Email email, string? passwordHash, string? googleId, AuthProvider authProvider, UserRole role, bool emailVerified)
+    private User(Guid id, string name, Email email, string? passwordHash, string? googleId, AuthProvider authProvider, UserRole role, bool emailVerified, bool receiveEmails)
     {
         Id = id;
         Name = name;
@@ -25,6 +25,7 @@ public class User
         AuthProvider = authProvider;
         Role = role;
         EmailVerified = emailVerified;
+        ReceiveEmails = receiveEmails;
     }
 
     public Guid Id { get; private set; }
@@ -35,6 +36,7 @@ public class User
     public AuthProvider AuthProvider { get; }
 
     public bool EmailVerified { get; private set; }
+    public bool ReceiveEmails { get; private set; }
     public string? EmailVerificationTokenHash { get; private set; }
     public DateTime? EmailVerificationTokenExpiresAt { get; private set; }
 
@@ -53,7 +55,7 @@ public class User
         if (string.IsNullOrWhiteSpace(passwordHash))
             throw new ArgumentException("Password hash cannot be null or empty.", nameof(passwordHash));
 
-        return new User(Guid.NewGuid(), name, email, passwordHash, null, AuthProvider.Local, role, emailVerified: false);
+        return new User(Guid.NewGuid(), name, email, passwordHash, null, AuthProvider.Local, role, emailVerified: false, receiveEmails: true);
     }
 
     public static User CreateGoogleUser(string name, Email email, string googleId)
@@ -68,7 +70,7 @@ public class User
         if (string.IsNullOrWhiteSpace(googleId))
             throw new ArgumentException("Google ID cannot be null or empty.", nameof(googleId));
 
-        return new User(Guid.NewGuid(), name, email, null, googleId, AuthProvider.Google, UserRole.Customer, emailVerified: true);
+        return new User(Guid.NewGuid(), name, email, null, googleId, AuthProvider.Google, UserRole.Customer, emailVerified: true, receiveEmails: true);
     }
 
     public void UpdateProfile(string name, Email email)
@@ -129,5 +131,10 @@ public class User
         EmailVerified = true;
         EmailVerificationTokenHash = null;
         EmailVerificationTokenExpiresAt = null;
+    }
+
+    public void SetReceiveEmails(bool receiveEmails)
+    {
+        ReceiveEmails = receiveEmails;
     }
 }

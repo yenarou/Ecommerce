@@ -1,0 +1,10 @@
+---
+import Layout from '../layouts/Layout.astro'
+import AccountSettings from '../components/AccountSettings.jsx'
+
+const locale = Astro.currentLocale ?? 'es'
+const title = locale === 'en' ? 'My account' : 'Mi cuenta'
+---
+<Layout title={`${title} | Hilo y Alma`}>
+  <AccountSettings client:only="react" locale={locale} />
+</Layout>
