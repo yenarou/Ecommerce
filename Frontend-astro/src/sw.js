@@ -112,6 +112,7 @@ async function preservePrecachedAppAssets() {
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
     cacheOfflineEntryPoints(),
+    cacheCatalogApiForOffline(),
     preservePrecachedAppAssets(),
   ]))
 })
@@ -152,6 +153,122 @@ registerRoute(
     plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 })],
   }),
 )
+
+const catalogApiUrl = import.meta.env.PUBLIC_API_URL || 'http://localhost:14001/graphql'
+
+async function cacheCatalogApiForOffline() {
+  const cache = await caches.open('catalog-api')
+  const pageSize = 100
+  let page = 1
+  let totalPages = 1
+  const productIds = new Set()
+  const imageUrls = new Set()
+
+  try {
+    do {
+      const body = JSON.stringify({
+        query: `
+    query($page: Int, $pageSize: Int, $categorySlug: String) {
+      products(page: $page, pageSize: $pageSize, categorySlug: $categorySlug) {
+        total totalPages page pageSize
+        items { id categoryId name price stock images { url alt } categoryName }
+      }
+    }
+  `,
+        variables: { page, pageSize, categorySlug: null },
+      })
+
+      const networkResponse = await fetch(catalogApiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      })
+
+      if (!networkResponse.ok) {
+        console.warn(`No se pudo guardar el catálogo para uso sin conexión (HTTP ${networkResponse.status}).`)
+        break
+      }
+
+      const responseJson = await networkResponse.clone().json()
+      if (responseJson.errors?.length) {
+        console.warn('No se pudo guardar el catálogo para uso sin conexión.', responseJson.errors[0].message)
+        break
+      }
+
+      const syntheticRequest = new Request(
+        new URL(`/__catalog_api_cache__/${hashText(body)}?source=graphql`, self.location.origin),
+        { method: 'GET', credentials: 'same-origin' },
+      )
+      await cache.put(syntheticRequest, networkResponse.clone())
+
+      const products = responseJson.data?.products
+      totalPages = Number(products?.totalPages) || 1
+
+      for (const product of products?.items || []) {
+        if (product?.id) productIds.add(product.id)
+        for (const image of product?.images || []) {
+          if (image?.url) imageUrls.add(image.url)
+        }
+      }
+
+      page += 1
+    } while (page <= totalPages)
+
+    const imageCache = await caches.open('static-assets')
+    await Promise.all(Array.from(imageUrls).map(async (imageUrl) => {
+      try {
+        const response = await fetch(imageUrl, { credentials: 'omit' })
+        if (response.ok) await imageCache.put(imageUrl, response.clone())
+      } catch (error) {
+        console.warn(`No se pudo guardar la imagen ${imageUrl} para uso sin conexión.`, error)
+      }
+    }))
+
+    await Promise.all(Array.from(productIds).map(async (productId) => {
+      const body = JSON.stringify({
+        query: `
+    query($id: UUID!) {
+      product(id: $id) {
+        id categoryId name description price stock images { id url alt }
+        categoryName
+      }
+    }
+  `,
+        variables: { id: productId },
+      })
+
+      try {
+        const networkResponse = await fetch(catalogApiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body,
+        })
+        if (!networkResponse.ok) return
+
+        const syntheticRequest = new Request(
+          new URL(`/__catalog_api_cache__/${hashText(body)}?source=graphql`, self.location.origin),
+          { method: 'GET', credentials: 'same-origin' },
+        )
+        await cache.put(syntheticRequest, networkResponse.clone())
+
+        const responseJson = await networkResponse.clone().json()
+        for (const image of responseJson.data?.product?.images || []) {
+          if (!image?.url) continue
+          try {
+            const imageResponse = await fetch(image.url, { credentials: 'omit' })
+            if (imageResponse.ok) await imageCache.put(image.url, imageResponse.clone())
+          } catch (error) {
+            console.warn(`No se pudo guardar la imagen ${image.url} para uso sin conexión.`, error)
+          }
+        }
+      } catch (error) {
+        console.warn(`No se pudo guardar el producto ${productId} para uso sin conexión.`, error)
+      }
+    }))
+  } catch (error) {
+    console.warn('No se pudo precargar el catálogo para uso sin conexión.', error)
+  }
+}
 
 async function handleCatalogGraphQL({ request }) {
   const cache = await caches.open('catalog-api')
