@@ -39,6 +39,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.IdentityModel.Tokens;
 using MongoDB.Driver;
 
+using ECommerce.Infrastructure.Notifications;
+
 using ExceptionHandlerMiddleware = ECommerce.Api.Middleware.ExceptionHandlerMiddleware;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -145,6 +147,8 @@ builder.Services.Configure<PayPalOptions>(builder.Configuration.GetSection("PayP
 builder.Services.AddHttpClient<IPayPalGateway, PayPalGateway>();
 builder.Services.AddScoped<CreatePayPalOrderUseCase>();
 builder.Services.AddScoped<CapturePayPalOrderUseCase>();
+builder.Services.Configure<SendGridOptions>(builder.Configuration.GetSection("SendGrid"));
+builder.Services.AddHttpClient<IOrderEmailSender, SendGridOrderEmailSender>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
 // Autenticación: el backend valida el token (JWT) en las rutas con [Authorize]
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();

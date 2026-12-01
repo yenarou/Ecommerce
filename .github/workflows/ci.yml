@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore Backend/ECommerce.slnx
+
+      - name: Build solution
+        run: dotnet build Backend/ECommerce.slnx --configuration Release --no-restore
+
+      - name: Run tests (excluding PostgreSQL integration test)
+        run: dotnet test Backend/ECommerce.slnx --configuration Release --no-build --filter "FullyQualifiedName!~ECommerce.Infrastructure.Tests.Repositories.PostgreSQL.UserRepositoryTests"
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend-astro
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend-astro/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build Astro site
+        run: npm run build
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    needs:
+      - backend
+      - frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend API image
+        run: docker build --tag ecommerce-api:ci --file Backend/Dockerfile Backend
+
+      - name: Build storefront image
+        run: docker build --tag ecommerce-frontend:ci --file Frontend-astro/Dockerfile Frontend-astro
