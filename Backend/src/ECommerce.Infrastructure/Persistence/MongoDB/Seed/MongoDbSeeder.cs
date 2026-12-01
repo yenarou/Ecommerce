@@ -12,6 +12,19 @@ public sealed class MongoDbSeeder(
     ILogger<MongoDbSeeder> logger,
     IConfiguration configuration)
 {
+    private static readonly string[] WebpImageNames =
+    [
+        "cojin",
+        "flores",
+        "mandalas",
+        "mario",
+        "marioycapi",
+        "shyguy",
+        "snoop",
+        "snoopy",
+        "sunflower"
+    ];
+
     public async Task SeedAsync()
     {
         logger.LogInformation("Iniciando seeding de MongoDB...");
@@ -23,6 +36,7 @@ public sealed class MongoDbSeeder(
 
         await MigrateCategorySlugsAsync(database);
         await MigrateProductCategoryIdsAsync(database);
+        await MigrateProductImageUrlsAsync(database, imageBaseUrl);
         await products.Indexes.CreateOneAsync(
             new CreateIndexModel<Product>(
                 Builders<Product>.IndexKeys.Ascending(product => product.CategoryId)));
@@ -72,7 +86,7 @@ public sealed class MongoDbSeeder(
                 figuras,
                 [
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/shyguy.png",
+                        $"{imageBaseUrl}/images/products/shyguy.webp",
                         "Shy-Guy tejido a mano"
                     )
                 ]
@@ -86,11 +100,11 @@ public sealed class MongoDbSeeder(
                 figuras,
                 [
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/marioycapi.png",
+                        $"{imageBaseUrl}/images/products/marioycapi.webp",
                         "Mario tejido a mano"
                     ),
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/mario.png",
+                        $"{imageBaseUrl}/images/products/mario.webp",
                         "Mario tejido a mano"
                     )
                 ]
@@ -104,11 +118,11 @@ public sealed class MongoDbSeeder(
                 llaveros,
                 [
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/snoopy.png",
+                        $"{imageBaseUrl}/images/products/snoopy.webp",
                         "Snoop Dogg tejido"
                     ),
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/snoop.png",
+                        $"{imageBaseUrl}/images/products/snoop.webp",
                         "Snoop Dogg tejido"
                     )
                 ]
@@ -122,7 +136,7 @@ public sealed class MongoDbSeeder(
                 llaveros,
                 [
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/sunflower.png",
+                        $"{imageBaseUrl}/images/products/sunflower.webp",
                         "Flor del sol tejida"
                     )
                 ]
@@ -136,7 +150,7 @@ public sealed class MongoDbSeeder(
                 decoracion,
                 [
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/flores.png",
+                        $"{imageBaseUrl}/images/products/flores.webp",
                         "Ramo de flores de crochet"
                     )
                 ]
@@ -150,7 +164,7 @@ public sealed class MongoDbSeeder(
                 decoracion,
                 [
                     Image.Create(
-                        $"{imageBaseUrl}/images/products/mandalas.png",
+                        $"{imageBaseUrl}/images/products/mandalas.webp",
                         "Mandalas colgantes"
                     )
                 ]
@@ -165,6 +179,68 @@ public sealed class MongoDbSeeder(
 
         logger.LogInformation(
             "Seeding de MongoDB completado correctamente.");
+    }
+
+    private async Task MigrateProductImageUrlsAsync(
+        IMongoDatabase database,
+        string imageBaseUrl)
+    {
+        var imageNamesPattern = string.Join('|', WebpImageNames);
+        var filter = Builders<BsonDocument>.Filter.Regex(
+            "Images.Url",
+            new BsonRegularExpression(
+                $"/images/products/({imageNamesPattern})\\.png$",
+                "i"));
+        var products = database.GetCollection<BsonDocument>("products");
+        var legacyProducts = await products.Find(filter).ToListAsync();
+
+        foreach (var product in legacyProducts)
+        {
+            if (!product.TryGetValue("Images", out var imagesValue) ||
+                !imagesValue.IsBsonArray)
+            {
+                throw new InvalidOperationException(
+                    $"Product {product.GetValue("_id", BsonNull.Value)} has invalid images.");
+            }
+
+            var updates = new List<UpdateDefinition<BsonDocument>>();
+            var images = imagesValue.AsBsonArray;
+            for (var index = 0; index < images.Count; index++)
+            {
+                if (!images[index].IsBsonDocument)
+                    continue;
+
+                var image = images[index].AsBsonDocument;
+                if (!image.TryGetValue("Url", out var urlValue) ||
+                    !urlValue.IsString ||
+                    !Uri.TryCreate(urlValue.AsString, UriKind.Absolute, out var uri))
+                {
+                    continue;
+                }
+
+                var imageName = Path.GetFileNameWithoutExtension(uri.AbsolutePath);
+                if (!WebpImageNames.Contains(imageName, StringComparer.OrdinalIgnoreCase))
+                    continue;
+
+                updates.Add(Builders<BsonDocument>.Update.Set(
+                    $"Images.{index}.Url",
+                    $"{imageBaseUrl}/images/products/{imageName}.webp"));
+            }
+
+            if (updates.Count > 0)
+            {
+                await products.UpdateOneAsync(
+                    new BsonDocument("_id", product["_id"]),
+                    Builders<BsonDocument>.Update.Combine(updates));
+            }
+        }
+
+        if (legacyProducts.Count > 0)
+        {
+            logger.LogInformation(
+                "Se actualizaron las URLs WebP de imágenes en {Count} productos.",
+                legacyProducts.Count);
+        }
     }
 
     private static async Task MigrateProductCategoryIdsAsync(IMongoDatabase database)
