@@ -37,5 +37,18 @@ const { items: featured }: { items: any[] } = await fetchProducts({ page: 1, pag
         <p>{t('home.personaliza.texto')}</p>
       </div>
     </section>
+
+    <section class="home__delivery">
+      <p class="home__delivery-label">{t('home.entrega')}</p>
+      <h2>{t('home.entrega.titulo')}</h2>
+      <div class="home__map-wrap">
+        <iframe
+          title={t('home.mapa.titulo')}
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-103.4326%2C20.692%2C-103.3499%2C20.7348&layer=mapnik&marker=20.714%2C-103.391"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </section>
   </div>
 </Layout>
