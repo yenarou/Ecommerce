@@ -16,6 +16,8 @@ Crea un archivo `.env` en la rama principal con:
 
 Si cambias las claves, reconstruye: `docker compose up -d --build`.
 
+En producción, configura en el servicio del backend `Cors__AllowedOrigins` con el origen exacto del frontend (incluye `https://`, sin ruta ni `/` final). Para permitir más de uno, sepáralos por comas. Por ejemplo: `https://tu-tienda.example`.
+
 ## Arranque
 
 Desde esta carpeta ejecuta:
