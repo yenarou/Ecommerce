@@ -173,6 +173,10 @@ export const ui = {
     'pago.m.card_disabled': 'Tu tarjeta está inactiva. Llama a tu banco para activarla.',
     'pago.m.high_risk': 'El pago fue rechazado por seguridad. Prueba con otra tarjeta.',
     'pago.m.default': 'Tu banco rechazó el pago. Intenta con otra tarjeta.',
+    'chk.paypal': 'PayPal',
+    'chk.pagoPaypal': 'Pago con PayPal',
+    'chk.errPaypal': 'No se pudo procesar el pago con PayPal',
+    'chk.errPaypalGen': 'Ocurrió un error con PayPal. Intenta de nuevo.',
   },
   en: {
     'meta.titulo': 'Hilo y Alma | Handmade crochet figures',
@@ -346,6 +350,10 @@ export const ui = {
     'pago.m.card_disabled': 'Your card is inactive. Call your bank to activate it.',
     'pago.m.high_risk': 'The payment was rejected for security reasons. Try another card.',
     'pago.m.default': 'Your bank rejected the payment. Try another card.',
+    'chk.paypal': 'PayPal',
+    'chk.pagoPaypal': 'Pay with PayPal',
+    'chk.errPaypal': 'Could not process the PayPal payment',
+    'chk.errPaypalGen': 'A PayPal error occurred. Please try again.',
   },
 }
 
