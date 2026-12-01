@@ -18,7 +18,7 @@ public class ConfirmOrderPaymentUseCaseTests
     public ConfirmOrderPaymentUseCaseTests()
     {
         _emailSender
-            .Setup(sender => sender.SendOrderConfirmation(It.IsAny<Order>()))
+            .Setup(sender => sender.SendOrderStatusUpdate(It.IsAny<Order>()))
             .Returns(Task.CompletedTask);
         _useCase = new ConfirmOrderPaymentUseCase(
             _orderRepository.Object,
@@ -41,6 +41,9 @@ public class ConfirmOrderPaymentUseCaseTests
         Assert.Equal(OrderStatus.Confirmed, order.Status);
         _productRepository.Verify(repository => repository.Save(product), Times.Once);
         _orderRepository.Verify(repository => repository.Save(order), Times.Once);
+        _emailSender.Verify(
+            sender => sender.SendOrderStatusUpdate(It.Is<Order>(updated => updated.Status == OrderStatus.Confirmed)),
+            Times.Once);
     }
 
     [Fact]
@@ -53,6 +56,7 @@ public class ConfirmOrderPaymentUseCaseTests
 
         _productRepository.Verify(repository => repository.GetById(It.IsAny<Guid>()), Times.Never);
         _orderRepository.Verify(repository => repository.Save(It.IsAny<Order>()), Times.Never);
+        _emailSender.Verify(sender => sender.SendOrderStatusUpdate(It.IsAny<Order>()), Times.Never);
     }
 
     [Fact]

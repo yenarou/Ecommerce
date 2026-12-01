@@ -39,15 +39,20 @@ public class MutationTests
         var repository = new Mock<IOrderRepository>();
         repository.Setup(repo => repo.GetById(order.Id)).ReturnsAsync(order);
         repository.Setup(repo => repo.Save(order)).Returns(Task.CompletedTask);
+        var emailSender = new Mock<IOrderEmailSender>();
+        emailSender
+            .Setup(sender => sender.SendOrderStatusUpdate(It.IsAny<Order>()))
+            .Returns(Task.CompletedTask);
         var mutation = new AdminMutation();
 
         var succeeded = await mutation.UpdateOrderStatus(
             order.Id,
             "Confirmed",
-            new UpdateOrderStatusUseCase(repository.Object));
+            new UpdateOrderStatusUseCase(repository.Object, emailSender.Object));
 
         Assert.True(succeeded);
         Assert.Equal(OrderStatus.Confirmed, order.Status);
+        emailSender.Verify(sender => sender.SendOrderStatusUpdate(order), Times.Once);
     }
 
     [Fact]

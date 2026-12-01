@@ -1,10 +1,12 @@
+using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Repositories;
 using ECommerce.Domain.ValueObjects;
 
 namespace ECommerce.Application.UseCases.Admin.Orders;
 
 public class UpdateOrderStatusUseCase(
-    IOrderRepository orderRepository)
+    IOrderRepository orderRepository,
+    IOrderEmailSender emailSender)
 {
     public async Task Execute(
         Guid orderId,
@@ -21,5 +23,6 @@ public class UpdateOrderStatusUseCase(
         order.UpdateStatus(newStatus);
 
         await orderRepository.Save(order);
+        await emailSender.SendOrderStatusUpdate(order);
     }
 }

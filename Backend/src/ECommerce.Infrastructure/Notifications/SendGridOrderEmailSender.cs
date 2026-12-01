@@ -17,16 +17,17 @@ public class SendGridOrderEmailSender(
 {
     private readonly SendGridOptions _options = options.Value;
 
-    public async Task SendOrderConfirmation(Order order)
+    public async Task SendOrderStatusUpdate(Order order)
     {
         if (string.IsNullOrWhiteSpace(_options.ApiKey) || string.IsNullOrWhiteSpace(_options.FromEmail))
         {
-            logger.LogInformation("SendGrid sin configurar: no se envía el correo del pedido {OrderId}.", order.Id);
+            logger.LogInformation("SendGrid sin configurar: no se envía la actualización del pedido {OrderId}.", order.Id);
             return;
         }
 
         try
         {
+            var statusLabel = GetStatusLabel(order.Status.Value);
             var body = new
             {
                 personalizations = new[]
@@ -34,8 +35,8 @@ public class SendGridOrderEmailSender(
                     new { to = new[] { new { email = order.User.Email.Value, name = order.User.Name } } }
                 },
                 from = new { email = _options.FromEmail, name = _options.FromName },
-                subject = $"Confirmación de tu pedido #{order.Id.ToString()[..8].ToUpperInvariant()}",
-                content = new[] { new { type = "text/html", value = BuildHtml(order) } }
+                subject = $"Actualización de tu pedido #{order.Id.ToString()[..8].ToUpperInvariant()}: {statusLabel}",
+                content = new[] { new { type = "text/html", value = BuildHtml(order, statusLabel) } }
             };
 
             using var request = new HttpRequestMessage(HttpMethod.Post, $"{_options.BaseUrl}/v3/mail/send");
@@ -51,11 +52,21 @@ public class SendGridOrderEmailSender(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "No se pudo enviar el correo del pedido {OrderId}.", order.Id);
+            logger.LogWarning(ex, "No se pudo enviar la actualización del pedido {OrderId}.", order.Id);
         }
     }
 
-    private static string BuildHtml(Order order)
+    private static string GetStatusLabel(string status) => status switch
+    {
+        "Pending" => "pendiente",
+        "Confirmed" => "pago confirmado",
+        "Shipped" => "enviado",
+        "Delivered" => "entregado",
+        "Cancelled" => "cancelado",
+        _ => status
+    };
+
+    private static string BuildHtml(Order order, string statusLabel)
     {
         static string E(string? s) => WebUtility.HtmlEncode(s ?? string.Empty);
         static string Fmt(decimal v) => "$" + v.ToString("0.00", CultureInfo.InvariantCulture);
@@ -75,8 +86,9 @@ public class SendGridOrderEmailSender(
         var a = order.Address;
         return $@"
 <div style=""font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#2b2420"">
-  <h1 style=""color:#8a2f3a"">¡Gracias por tu compra, {E(order.User.Name)}!</h1>
-  <p>Recibimos tu pedido <strong>#{order.Id.ToString()[..8].ToUpperInvariant()}</strong> y tu pago fue confirmado. Pronto nos pondremos en contacto para coordinar el tejido y la entrega.</p>
+  <h1 style=""color:#8a2f3a"">Actualización de tu pedido</h1>
+  <p>Hola {E(order.User.Name)}, el estado de tu pedido <strong>#{order.Id.ToString()[..8].ToUpperInvariant()}</strong> cambió a <strong>{E(statusLabel)}</strong>.</p>
+  <p>Pronto nos pondremos en contacto para coordinar el tejido y la entrega.</p>
   <table style=""width:100%;border-collapse:collapse"">
     <thead><tr>
       <th style=""text-align:left;padding:8px;border-bottom:2px solid #8a2f3a"">Producto</th>

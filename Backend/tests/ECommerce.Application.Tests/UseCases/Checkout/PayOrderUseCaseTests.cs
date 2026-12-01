@@ -21,7 +21,7 @@ public class PayOrderUseCaseTests
     public PayOrderUseCaseTests()
     {
         _emailSender
-            .Setup(sender => sender.SendOrderConfirmation(It.IsAny<Order>()))
+            .Setup(sender => sender.SendOrderStatusUpdate(It.IsAny<Order>()))
             .Returns(Task.CompletedTask);
         _confirmOrderPayment = new ConfirmOrderPaymentUseCase(
             _orderRepository.Object,

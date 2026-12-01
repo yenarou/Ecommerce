@@ -30,6 +30,6 @@ public class ConfirmOrderPaymentUseCase(
         order.UpdateStatus(OrderStatus.Confirmed);
 
         await orderRepository.Save(order);
-        await emailSender.SendOrderConfirmation(order);
+        await emailSender.SendOrderStatusUpdate(order);
     }
 }
