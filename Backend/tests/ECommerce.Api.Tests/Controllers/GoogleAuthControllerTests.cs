@@ -7,6 +7,7 @@ using ECommerce.Domain.Entities;
 using ECommerce.Domain.Repositories;
 using ECommerce.Domain.ValueObjects;
 using ECommerce.Infrastructure.Auth;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Moq;
@@ -63,16 +64,32 @@ public class GoogleAuthControllerTests
         Assert.Contains("scope=openid%20email%20profile", url);
     }
 
+    [Fact]
+    public void GetGoogleAuthUrl_WhenOAuthConfigurationIsMissing_ReturnsServiceUnavailable()
+    {
+        var controller = CreateController(
+            Mock.Of<IGoogleAuthService>(),
+            Mock.Of<IUserRepository>(),
+            Mock.Of<ITokenService>(),
+            new GoogleOptions());
+
+        var result = Assert.IsType<ObjectResult>(controller.GetGoogleAuthUrl());
+
+        Assert.Equal(StatusCodes.Status503ServiceUnavailable, result.StatusCode);
+    }
+
     private static GoogleAuthController CreateController(
         IGoogleAuthService authService,
         IUserRepository users,
-        ITokenService tokenService)
+        ITokenService tokenService,
+        GoogleOptions? options = null)
     {
         return new GoogleAuthController(
             new AuthenticateWithGoogleUseCase(authService, users, tokenService),
-            Options.Create(new GoogleOptions
+            Options.Create(options ?? new GoogleOptions
             {
                 ClientId = "test-client",
+                ClientSecret = "test-secret",
                 WebRedirectUri = "https://api.example/callback",
                 ApiRedirectUri = "https://frontend.example/callback"
             }));
