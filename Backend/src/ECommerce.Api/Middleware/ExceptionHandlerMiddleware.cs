@@ -5,10 +5,14 @@ namespace ECommerce.Api.Middleware;
 public class ExceptionHandlerMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly ILogger<ExceptionHandlerMiddleware> _logger;
 
-    public ExceptionHandlerMiddleware(RequestDelegate next)
+    public ExceptionHandlerMiddleware(
+        RequestDelegate next,
+        ILogger<ExceptionHandlerMiddleware> logger)
     {
         _next = next;
+        _logger = logger;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -19,11 +23,14 @@ public class ExceptionHandlerMiddleware
         }
         catch (Exception ex)
         {
-            await HandleExceptionAsync(context, ex);
+            await HandleExceptionAsync(context, ex, _logger);
         }
     }
 
-    private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private static async Task HandleExceptionAsync(
+        HttpContext context,
+        Exception exception,
+        ILogger logger)
     {
         var (status, title, detail) = exception switch
         {
@@ -71,9 +78,12 @@ public class ExceptionHandlerMiddleware
             _ => (
                 500,
                 "Internal Server Error",
-                $"{exception.Message} | Inner: {exception.InnerException?.Message} | {exception}"
+                "An unexpected error occurred."
             )
         };
+
+        if (status == StatusCodes.Status500InternalServerError)
+            logger.LogError(exception, "Unhandled exception processing {Method} {Path}", context.Request.Method, context.Request.Path);
 
         context.Response.StatusCode = status;
         context.Response.ContentType = "application/json";

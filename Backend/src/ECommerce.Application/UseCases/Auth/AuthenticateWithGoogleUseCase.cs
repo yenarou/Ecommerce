@@ -2,6 +2,7 @@ using ECommerce.Application.DTOs.Requests;
 using ECommerce.Application.DTOs.Responses;
 using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Entities;
+using ECommerce.Domain.Exceptions;
 using ECommerce.Domain.Repositories;
 using ECommerce.Domain.ValueObjects;
 
@@ -17,13 +18,29 @@ public class AuthenticateWithGoogleUseCase(
         var tokens =
             await googleAuthService.ExchangeAuthorizationCodeAsync(request.AuthorizationCode, request.RedirectUri);
         var userInfo = await googleAuthService.GetUserInfoAsync(tokens.AccessToken);
+        if (!userInfo.EmailVerified)
+            throw new UnauthorizedAccessException("Google account email is not verified.");
+
         var user = await userRepository.GetByGoogleId(userInfo.GoogleId);
 
         var email = Email.Create(userInfo.Email);
 
         if (user == null)
         {
-            user = User.CreateGoogleUser(userInfo.Username, email, userInfo.GoogleId);
+            user = await userRepository.GetByEmail(email.Value);
+            if (user is null)
+            {
+                user = User.CreateGoogleUser(userInfo.Username, email, userInfo.GoogleId);
+            }
+            else if (user.GoogleId is null)
+            {
+                user.LinkGoogleAccount(userInfo.GoogleId);
+            }
+            else
+            {
+                throw new EmailAlreadyRegisteredException(email.Value);
+            }
+
             await userRepository.Save(user);
         }
 

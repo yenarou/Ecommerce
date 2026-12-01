@@ -25,7 +25,7 @@ public class GoogleAuthControllerTests
         authService.Setup(service => service.ExchangeAuthorizationCodeAsync("auth-code", "https://api.example/callback"))
             .ReturnsAsync(new OAuthTokensDto("access", "refresh", 60));
         authService.Setup(service => service.GetUserInfoAsync("access"))
-            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person & Co"));
+            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person & Co", true));
         users.Setup(repository => repository.GetByGoogleId("google-id")).ReturnsAsync((User?)null);
         User? savedUser = null;
         users.Setup(repository => repository.Save(It.IsAny<User>()))

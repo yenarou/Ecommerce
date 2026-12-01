@@ -73,7 +73,8 @@ public class GoogleAuthService : IGoogleAuthService
         return new GoogleUserInfo(
             user.Id,
             user.Email,
-            user.Name);
+            user.Name,
+            user.EmailVerified);
     }
 
 
@@ -93,5 +94,7 @@ public class GoogleAuthService : IGoogleAuthService
         [JsonPropertyName("email")] public string Email { get; init; } = string.Empty;
 
         [JsonPropertyName("name")] public string Name { get; init; } = string.Empty;
+
+        [JsonPropertyName("email_verified")] public bool EmailVerified { get; init; }
     }
 }

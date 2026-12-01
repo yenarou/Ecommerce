@@ -43,3 +43,6 @@ Thumbs.db
 Backend/src/ECommerce.Api/appsettings.Development.json
 
 !.env.example
+docs/.$package-diagram.drawio.bkp
+docs/class-diagram.drawio
+docs/package-diagram.drawio
