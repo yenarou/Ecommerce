@@ -33,7 +33,7 @@ public class GoogleAuthServiceTests
         var handler = new RecordingHttpMessageHandler(_ =>
             JsonResponse(
                 HttpStatusCode.OK,
-                """{"sub":"google-id","email":"person@example.com","name":"Person"}"""));
+                """{"sub":"google-id","email":"person@example.com","name":"Person","email_verified":true}"""));
         var service = CreateService(handler);
 
         var user = await service.GetUserInfoAsync("access-token");
@@ -41,6 +41,7 @@ public class GoogleAuthServiceTests
         Assert.Equal("google-id", user.GoogleId);
         Assert.Equal("person@example.com", user.Email);
         Assert.Equal("Person", user.Username);
+        Assert.True(user.EmailVerified);
         Assert.Equal(HttpMethod.Get, handler.Method);
         Assert.Equal("Bearer access-token", handler.Authorization);
     }

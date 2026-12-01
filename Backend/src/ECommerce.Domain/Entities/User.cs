@@ -89,4 +89,15 @@ public class User
 
         PasswordHash = passwordHash;
     }
+
+    public void LinkGoogleAccount(string googleId)
+    {
+        if (string.IsNullOrWhiteSpace(googleId))
+            throw new ArgumentException("Google ID cannot be null or empty.", nameof(googleId));
+
+        if (GoogleId is not null && GoogleId != googleId)
+            throw new InvalidOperationException("A different Google account is already linked.");
+
+        GoogleId = googleId;
+    }
 }

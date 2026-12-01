@@ -3,6 +3,7 @@ using System.Text;
 using ECommerce.Api.Middleware;
 using ECommerce.Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace ECommerce.Api.Tests.Middleware;
 
@@ -12,7 +13,7 @@ public class ExceptionHandlerMiddlewareTests
     public async Task InvokeAsync_WhenNextSucceeds_PassesThroughWithoutChangingResponse()
     {
         var context = new DefaultHttpContext();
-        var middleware = new ExceptionHandlerMiddleware(_ => Task.CompletedTask);
+        var middleware = CreateMiddleware(_ => Task.CompletedTask);
 
         await middleware.InvokeAsync(context);
 
@@ -25,7 +26,7 @@ public class ExceptionHandlerMiddlewareTests
     {
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
-        var middleware = new ExceptionHandlerMiddleware(
+        var middleware = CreateMiddleware(
             _ => Task.FromException(new ProductNotFoundException("product-id")));
 
         await middleware.InvokeAsync(context);
@@ -42,7 +43,7 @@ public class ExceptionHandlerMiddlewareTests
     {
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
-        var middleware = new ExceptionHandlerMiddleware(
+        var middleware = CreateMiddleware(
             _ => Task.FromException(new InvalidOrderStatusTransition("Pending", "Shipped")));
 
         await middleware.InvokeAsync(context);
@@ -57,7 +58,7 @@ public class ExceptionHandlerMiddlewareTests
     {
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
-        var middleware = new ExceptionHandlerMiddleware(
+        var middleware = CreateMiddleware(
             _ => Task.FromException(new InvalidOperationException("unexpected failure")));
 
         await middleware.InvokeAsync(context);
@@ -65,8 +66,14 @@ public class ExceptionHandlerMiddlewareTests
         Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
         using var problem = await ReadProblem(context.Response.Body);
         Assert.Equal("Internal Server Error", problem.RootElement.GetProperty("title").GetString());
-        Assert.Contains("unexpected failure", problem.RootElement.GetProperty("detail").GetString());
+        Assert.Equal(
+            "An unexpected error occurred.",
+            problem.RootElement.GetProperty("detail").GetString());
+        Assert.DoesNotContain("unexpected failure", problem.RootElement.ToString());
     }
+
+    private static ExceptionHandlerMiddleware CreateMiddleware(RequestDelegate next) =>
+        new(next, NullLogger<ExceptionHandlerMiddleware>.Instance);
 
     private static async Task<JsonDocument> ReadProblem(Stream body)
     {

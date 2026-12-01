@@ -182,7 +182,7 @@ public class AuthUseCaseTests
         google.Setup(service => service.ExchangeAuthorizationCodeAsync("code", "redirect"))
             .ReturnsAsync(new OAuthTokensDto("access", "refresh", 60));
         google.Setup(service => service.GetUserInfoAsync("access"))
-            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person"));
+            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person", true));
         users.Setup(repository => repository.GetByGoogleId("google-id")).ReturnsAsync((User?)null);
         User? savedUser = null;
         users.Setup(repository => repository.Save(It.IsAny<User>()))
@@ -213,7 +213,7 @@ public class AuthUseCaseTests
         google.Setup(service => service.ExchangeAuthorizationCodeAsync("code", null))
             .ReturnsAsync(new OAuthTokensDto("access", "refresh", 60));
         google.Setup(service => service.GetUserInfoAsync("access"))
-            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person"));
+            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person", true));
         users.Setup(repository => repository.GetByGoogleId("google-id")).ReturnsAsync(existingUser);
         tokens.Setup(service => service.Generate(existingUser)).Returns("jwt");
         var useCase = new AuthenticateWithGoogleUseCase(google.Object, users.Object, tokens.Object);
@@ -222,6 +222,53 @@ public class AuthUseCaseTests
 
         Assert.Equal(existingUser.Id, response.UserId);
         users.Verify(repository => repository.Save(It.IsAny<User>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AuthenticateWithGoogle_LinksVerifiedGoogleAccountToExistingLocalUser()
+    {
+        var existingUser = CreateLocalUser();
+        var google = new Mock<IGoogleAuthService>();
+        var users = new Mock<IUserRepository>();
+        var tokens = new Mock<ITokenService>();
+        google.Setup(service => service.ExchangeAuthorizationCodeAsync("code", "redirect"))
+            .ReturnsAsync(new OAuthTokensDto("access", "refresh", 60));
+        google.Setup(service => service.GetUserInfoAsync("access"))
+            .ReturnsAsync(new GoogleUserInfo("google-id", existingUser.Email.Value, "Google Person", true));
+        users.Setup(repository => repository.GetByGoogleId("google-id")).ReturnsAsync((User?)null);
+        users.Setup(repository => repository.GetByEmail(existingUser.Email.Value)).ReturnsAsync(existingUser);
+        users.Setup(repository => repository.Save(existingUser)).Returns(Task.CompletedTask);
+        tokens.Setup(service => service.Generate(existingUser)).Returns("jwt");
+        var useCase = new AuthenticateWithGoogleUseCase(google.Object, users.Object, tokens.Object);
+
+        var response = await useCase.Execute(new AuthenticateWithGoogleRequest("code", "redirect"));
+
+        Assert.Equal("google-id", existingUser.GoogleId);
+        Assert.Equal(AuthProvider.Local, existingUser.AuthProvider);
+        Assert.Equal("stored-hash", existingUser.PasswordHash);
+        Assert.Equal(existingUser.Id, response.UserId);
+        users.Verify(repository => repository.Save(existingUser), Times.Once);
+    }
+
+    [Fact]
+    public async Task AuthenticateWithGoogle_RejectsUnverifiedEmail()
+    {
+        var google = new Mock<IGoogleAuthService>();
+        var users = new Mock<IUserRepository>();
+        google.Setup(service => service.ExchangeAuthorizationCodeAsync("code", "redirect"))
+            .ReturnsAsync(new OAuthTokensDto("access", "refresh", 60));
+        google.Setup(service => service.GetUserInfoAsync("access"))
+            .ReturnsAsync(new GoogleUserInfo("google-id", "person@example.com", "Person", false));
+        var useCase = new AuthenticateWithGoogleUseCase(
+            google.Object,
+            users.Object,
+            Mock.Of<ITokenService>());
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            useCase.Execute(new AuthenticateWithGoogleRequest("code", "redirect")));
+
+        users.Verify(repository => repository.Save(It.IsAny<User>()), Times.Never);
+        users.Verify(repository => repository.GetByGoogleId(It.IsAny<string>()), Times.Never);
     }
 
     private static User CreateLocalUser() =>
