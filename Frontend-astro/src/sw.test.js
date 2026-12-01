@@ -3,6 +3,9 @@ import { IDBFactory } from 'fake-indexeddb'
 
 const DB_NAME = 'hiloyalma-outbox'
 const handlers = new Map()
+const cachePut = vi.fn()
+const cacheOpen = vi.fn()
+const cacheMatch = vi.fn()
 
 class FakeNotification {
   static permission = 'denied'
@@ -54,13 +57,39 @@ async function dispatchSync(tag = 'cola-pendientes') {
   return pending
 }
 
+async function dispatchFetch(request) {
+  let responsePromise
+  const pending = []
+  handlers.get('fetch')({
+    request,
+    respondWith(promise) {
+      responsePromise = promise
+    },
+    waitUntil(promise) {
+      pending.push(promise)
+    },
+  })
+  const response = await responsePromise
+  await Promise.all(pending)
+  return response
+}
+
 describe('service worker background sync', () => {
   beforeEach(async () => {
     vi.resetModules()
     handlers.clear()
+    cachePut.mockReset()
+    cacheOpen.mockReset().mockResolvedValue({ put: cachePut })
+    cacheMatch.mockReset()
     FakeNotification.permission = 'denied'
     vi.stubGlobal('indexedDB', new IDBFactory())
     vi.stubGlobal('Notification', FakeNotification)
+    vi.stubGlobal('caches', {
+      open: cacheOpen,
+      match: cacheMatch,
+      keys: vi.fn().mockResolvedValue([]),
+      delete: vi.fn(),
+    })
     vi.stubGlobal('self', {
       __WB_MANIFEST: [],
       registration: {
@@ -72,6 +101,57 @@ describe('service worker background sync', () => {
       clients: { claim: vi.fn() },
     })
     await import('./sw.js')
+  })
+
+  it('caches the cart page while keeping checkout out of the page cache', async () => {
+    const response = { ok: true, redirected: false, clone: vi.fn(() => 'cached-page') }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
+
+    await dispatchFetch({
+      method: 'GET',
+      mode: 'navigate',
+      url: 'https://shop.example/en/carrito',
+    })
+    await dispatchFetch({
+      method: 'GET',
+      mode: 'navigate',
+      url: 'https://shop.example/en/checkout',
+    })
+
+    expect(cacheOpen).toHaveBeenCalledTimes(1)
+    expect(cacheOpen).toHaveBeenCalledWith('pages-v1')
+    expect(cachePut).toHaveBeenCalledOnce()
+    expect(cachePut).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://shop.example/en/carrito' }),
+      'cached-page',
+    )
+  })
+
+  it('serves the cached cart offline but falls back for checkout', async () => {
+    const cachedCart = { source: 'cached-cart' }
+    const offlinePage = { source: 'offline-page' }
+    cacheMatch.mockImplementation(async (request) =>
+      request === '/offline.html' ? offlinePage : cachedCart,
+    )
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')))
+
+    const cartResponse = await dispatchFetch({
+      method: 'GET',
+      mode: 'navigate',
+      url: 'https://shop.example/carrito',
+    })
+    const checkoutResponse = await dispatchFetch({
+      method: 'GET',
+      mode: 'navigate',
+      url: 'https://shop.example/checkout',
+    })
+
+    expect(cartResponse).toBe(cachedCart)
+    expect(checkoutResponse).toBe(offlinePage)
+    expect(cacheMatch).toHaveBeenCalledWith(expect.objectContaining({
+      url: 'https://shop.example/carrito',
+    }))
+    expect(cacheMatch).toHaveBeenCalledWith('/offline.html')
   })
 
   it('sends the queued GraphQL request and removes it after a successful response', async () => {

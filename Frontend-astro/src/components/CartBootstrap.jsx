@@ -1,30 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useAuth } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
 
 export default function CartBootstrap() {
   const token = useAuth((state) => state.user?.token)
   const loadFromServer = useCartStore((state) => state.loadFromServer)
-  const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!token) {
-      setError('')
-      return
-    }
+    if (!token) return
 
-    loadFromServer().then(
-      () => setError(''),
-      (loadError) =>
-        setError(loadError.message || 'No se pudo cargar el carrito de tu cuenta.'),
-    )
+    loadFromServer().catch((loadError) => {
+      if (navigator.onLine) {
+        console.error('No se pudo cargar el carrito guardado:', loadError)
+      }
+    })
   }, [token, loadFromServer])
 
-  if (!error) return null
-
-  return (
-    <p role="alert" className="cart-load-error">
-      No se pudo cargar el carrito guardado: {error}
-    </p>
-  )
+  return null
 }

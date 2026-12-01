@@ -17,7 +17,7 @@ const CACHES_ACTUALES = [PRECACHE, PAGES, ASSETS];
 const OFFLINE_URL = '/offline.html';
 const MAX_ASSETS = 80;
 const PRIVADAS = [
-  '/carrito', '/checkout', '/admin', '/ordenes', '/pago', '/login', '/registro', '/api',
+  '/checkout', '/admin', '/ordenes', '/pago', '/login', '/registro', '/api',
 ].flatMap((ruta) => [ruta, `/en${ruta}`])
 
 self.addEventListener('install', (event) => {
