@@ -16,9 +16,21 @@ beforeEach(() => {
     id: 'o-1',
     customerEmail: 'ada@example.com',
     createdAt: '2026-01-01T10:00:00Z',
+    updatedAt: '2026-01-01T10:30:00Z',
     total: 43.5,
+    currency: 'MXN',
     status: 'Pending',
-    items: [{ name: 'Figura', quantity: 2 }],
+    items: [{
+      id: 'item-1',
+      name: 'Figura',
+      quantity: 2,
+      unitPrice: 20,
+      customization: {
+        description: 'Colores azul y oro',
+        isWrap: true,
+        additionalPrice: 1.75,
+      },
+    }],
   }])
   updateOrderStatus.mockResolvedValue(true)
 })
@@ -32,12 +44,27 @@ describe('admin orders', () => {
 
     expect(await screen.findByText('ada@example.com')).toBeInTheDocument()
     expect(screen.getByText('Figura x2')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ver detalle' }))
+    expect(screen.getByText('Colores azul y oro')).toBeInTheDocument()
+    expect(screen.getByText('Envolver para regalo')).toBeInTheDocument()
+    expect(screen.getByText('Costo adicional: $1.75')).toBeInTheDocument()
     await user.selectOptions(screen.getByRole('combobox'), 'Shipped')
 
     await vi.waitFor(() => {
       expect(updateOrderStatus).toHaveBeenCalledWith('o-1', 'Shipped')
     })
     expect(getAdminOrders).toHaveBeenCalledTimes(2)
+  })
+
+  it('collapses the detailed order view when requested', async () => {
+    const user = userEvent.setup()
+    render(<Orders />)
+
+    await user.click(await screen.findByRole('button', { name: 'Ver detalle' }))
+    expect(screen.getByText('Colores azul y oro')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Ocultar detalle' }))
+    expect(screen.queryByText('Colores azul y oro')).not.toBeInTheDocument()
   })
 
   it('shows an error when a status update fails', async () => {

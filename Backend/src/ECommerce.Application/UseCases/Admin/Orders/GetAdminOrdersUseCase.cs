@@ -6,7 +6,15 @@ namespace ECommerce.Application.UseCases.Admin.Orders;
 public record AdminOrderItemResponse(
     Guid Id,
     string Name,
-    int Quantity
+    int Quantity,
+    decimal UnitPrice,
+    AdminOrderCustomizationResponse? Customization
+);
+
+public record AdminOrderCustomizationResponse(
+    string? Description,
+    bool IsWrap,
+    decimal AdditionalPrice
 );
 
 public record AdminOrderResponse(
@@ -30,7 +38,17 @@ public record AdminOrderResponse(
         order.Total.Amount,
         order.Total.Currency,
         order.Items
-            .Select(i => new AdminOrderItemResponse(i.Id, i.ProductName, i.Quantity.Value))
+            .Select(i => new AdminOrderItemResponse(
+                i.Id,
+                i.ProductName,
+                i.Quantity.Value,
+                i.UnitPrice.Amount,
+                i.Customization is null
+                    ? null
+                    : new AdminOrderCustomizationResponse(
+                        i.Customization.Description,
+                        i.Customization.IsWrap,
+                        i.Customization.AdditionalPrice)))
             .ToList()
     );
 }

@@ -100,6 +100,9 @@ describe('admin API', () => {
       categoryId: 'c-1',
       input: { name: 'Figuras', description: 'Hechas a mano' },
     })
+    expect(gql.mock.calls[4][0]).toContain(
+      'customization { description isWrap additionalPrice }',
+    )
     expect(gql.mock.calls[6][1]).toEqual({ orderId: 'o-1', status: 'Shipped' })
   })
 

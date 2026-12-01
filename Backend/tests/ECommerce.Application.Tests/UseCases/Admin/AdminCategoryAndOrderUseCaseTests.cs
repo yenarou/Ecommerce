@@ -115,6 +115,16 @@ public class AdminCategoryAndOrderUseCaseTests
     public async Task GetAdminOrders_MapsOrdersAndSingleOrder()
     {
         var order = CreateOrder();
+        var product = Product.Create(
+            "Figura",
+            "Figura personalizada",
+            Money.Create(100m, "MXN"),
+            Quantity.Create(5),
+            Category.Create("figuras", "Figuras"),
+            []);
+        var cart = Cart.Create(order.User);
+        cart.AddCartItem(product, Quantity.Create(2), Customization.Create("Colores azul y oro", wrap: true, additionalPrice: 25m));
+        order.AddOrderItems(cart);
         var repository = new Mock<IOrderRepository>();
         repository.Setup(repo => repo.GetAll()).ReturnsAsync([order]);
         repository.Setup(repo => repo.GetById(order.Id)).ReturnsAsync(order);
@@ -128,7 +138,15 @@ public class AdminCategoryAndOrderUseCaseTests
         Assert.NotNull(one);
         Assert.Equal(order.User.Name, one.CustomerName);
         Assert.Equal(order.User.Email.Value, one.CustomerEmail);
-        Assert.Equal(0m, one.Total);
+        Assert.Equal(250m, one.Total);
+        var item = Assert.Single(one.Items);
+        Assert.Equal("Figura", item.Name);
+        Assert.Equal(2, item.Quantity);
+        Assert.Equal(100m, item.UnitPrice);
+        Assert.NotNull(item.Customization);
+        Assert.Equal("Colores azul y oro", item.Customization.Description);
+        Assert.True(item.Customization.IsWrap);
+        Assert.Equal(25m, item.Customization.AdditionalPrice);
     }
 
     [Fact]
