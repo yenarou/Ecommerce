@@ -21,6 +21,9 @@ services:
       Google__WebRedirectUri: http://localhost:14001/api/v1/auth/google/callback
       Google__ApiRedirectUri: http://localhost:15174/api/auth/callback
       Jwt__SecretKey: ${JWT_SECRET_KEY}
+      PayPal__ClientId: ${PAYPAL_CLIENT_ID:-}
+      PayPal__ClientSecret: ${PAYPAL_CLIENT_SECRET:-}
+      PayPal__BaseUrl: https://api-m.sandbox.paypal.com
 
       MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN}
 
@@ -52,6 +55,7 @@ services:
       args:
         PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:14001/graphql}
         PUBLIC_MP_PUBLIC_KEY: ${PUBLIC_MP_PUBLIC_KEY:-}
+        PUBLIC_PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
     environment:
       API_INTERNAL_URL: http://backend:8080/graphql
     ports:

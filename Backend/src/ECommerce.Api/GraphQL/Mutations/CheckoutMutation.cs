@@ -33,4 +33,19 @@ public class CheckoutMutation
     {
         return await useCase.Execute();
     }
+
+        public async Task<string> CreatePayPalOrder(
+        Guid orderId,
+        CreatePayPalOrderUseCase useCase)
+    {
+        return await useCase.Execute(orderId);
+    }
+
+    public async Task<PayOrderResponse> CapturePayPalOrder(
+        Guid orderId,
+        string payPalOrderId,
+        CapturePayPalOrderUseCase useCase)
+    {
+        return await useCase.Execute(orderId, payPalOrderId);
+    }
 }

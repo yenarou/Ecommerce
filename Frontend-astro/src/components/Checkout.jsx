@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useCart } from '../stores/cart'
 import { updateCart } from '../api/cart'
-import { createOrder, payOrder } from '../api/orders'
+import { createOrder, payOrder, createPayPalOrder, capturePayPalOrder } from '../api/orders'
 import { initMercadoPago, CardPayment } from '@mercadopago/sdk-react'
 import { getSavedAddresses, saveAddress, removeAddress } from '../lib/savedAddresses'
 import '../styles/Checkout.css'
 import { useAuth } from '../stores/auth'
 import { getMe } from '../api/auth'
 import { useTranslations, rutaLocal, traducirProducto } from '../i18n/ui.js'
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js'
 
+const PAYPAL_CLIENT_ID = import.meta.env.PUBLIC_PAYPAL_CLIENT_ID
 
 const initialForm = {
   fullName: '',
@@ -151,8 +153,8 @@ export default function Checkout({ locale = 'es' }) {
 
       if(selectedSaved || saveForLater) saveAddress(userId, address)
 
-      if (form.paymentMethod === 'card') {
-        setOrderInfo({ id: orderId, total: Number(response.createOrder.total) })
+      if (form.paymentMethod === 'card' || form.paymentMethod === 'paypal') {
+        setOrderInfo({ id: orderId, total: Number(response.createOrder.total), method: form.paymentMethod })
         return
       }
 
@@ -202,6 +204,34 @@ export default function Checkout({ locale = 'es' }) {
   }
 
   if (orderInfo) {
+        if (orderInfo.method === 'paypal') {
+      return (
+        <div className="container checkout-page">
+          <h1 className="checkout-page__title">{t('chk.pagoPaypal')}</h1>
+          <p>{t('chk.totalPagar')}: ${orderInfo.total.toFixed(2)} MXN</p>
+          <PayPalScriptProvider
+            options={{ 'client-id': PAYPAL_CLIENT_ID, currency: 'MXN', locale: locale === 'en' ? 'en_US' : 'es_MX' }}
+          >
+            <PayPalButtons
+              style={{ layout: 'vertical' }}
+              createOrder={() => createPayPalOrder(orderInfo.id)}
+              onApprove={async (data) => {
+                try {
+                  const res = await capturePayPalOrder(orderInfo.id, data.orderID)
+                  goToResult(res)
+                } catch (err) {
+                  alert(err.message || t('chk.errPaypal'))
+                }
+              }}
+              onError={(err) => {
+                console.error(err)
+                alert(t('chk.errPaypalGen'))
+              }}
+            />
+          </PayPalScriptProvider>
+        </div>
+      )
+    }
     return (
       <div className="container checkout-page">
         <h1 className="checkout-page__title">{t('chk.pagoTarjeta')}</h1>
@@ -313,6 +343,7 @@ export default function Checkout({ locale = 'es' }) {
               <option value="card">{t('chk.tarjeta')}</option>
               <option value="spei">{t('chk.spei')}</option>
               <option value="oxxo">{t('chk.oxxo')}</option>
+              {PAYPAL_CLIENT_ID && <option value="paypal">{t('chk.paypal')}</option>}
             </select>
           </div>
 
