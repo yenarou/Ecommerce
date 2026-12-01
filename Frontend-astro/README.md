@@ -38,6 +38,19 @@ All commands are run from the root of the project, from a terminal:
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
+## Testing
+
+Install dependencies, then run the frontend unit tests and production build:
+
+```sh
+npm install
+npm test
+npm run build
+```
+
+The tests use Vitest, jsdom, React Testing Library, user-event, jest-dom, and
+fake-indexeddb. They run without connecting to backend services.
+
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
