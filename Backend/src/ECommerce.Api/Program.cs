@@ -189,6 +189,12 @@ builder.Services
     {
         options.IncludeExceptionDetails = true;
     });
+    
+builder.Services
+    .AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 // Errores con código y mensaje claros (en lugar de un 500 genérico)
@@ -313,5 +319,7 @@ app.MapControllers();
 
 app.MapGraphQL();
 app.MapGraphQLSchema("/graphql/schema");
+
+app.MapMcp("/mcp");
 
 app.Run();
