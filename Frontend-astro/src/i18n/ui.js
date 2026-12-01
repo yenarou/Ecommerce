@@ -14,6 +14,9 @@ export const ui = {
     'home.encargo.texto': 'Cada figura empieza a tejerse cuando confirmas tu pedido. Por eso el tiempo de entrega varía según la pieza y las personalizaciones que elijas, lo verás reflejado en cada producto.',
     'home.personaliza.titulo': 'Personaliza tu producto',
     'home.personaliza.texto': 'Desde la página de cada producto puedes escribir una indicación de personalización y elegir un empaque de regalo antes de pasar al carrito.',
+    'home.entrega': 'Envíos',
+    'home.entrega.titulo': 'Entrega local en Guadalajara',
+    'home.mapa.titulo': 'Mapa de la zona de entrega local en Guadalajara',
 
     'hero.eyebrow': 'Taller de crochet · Guadalajara',
     'hero.titulo1': 'Pequeñas piezas,',
@@ -191,6 +194,9 @@ export const ui = {
     'home.encargo.texto': 'Each figure is started once you confirm your order. That is why delivery time varies by piece and by the customizations you choose, and you will see it on each product.',
     'home.personaliza.titulo': 'Customize your product',
     'home.personaliza.texto': 'On each product page you can write a customization note and pick gift wrapping before going to the cart.',
+    'home.entrega': 'Shipping',
+    'home.entrega.titulo': 'Local delivery in Guadalajara',
+    'home.mapa.titulo': 'Map of the local delivery area in Guadalajara',
 
     'hero.eyebrow': 'Crochet workshop · Guadalajara',
     'hero.titulo1': 'Small pieces,',
