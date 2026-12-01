@@ -35,12 +35,28 @@ public class GoogleAuthController(
     [HttpGet("url")]
     public IActionResult GetGoogleAuthUrl()
     {
-        var url =
-            $"https://accounts.google.com/o/oauth2/v2/auth" +
-            $"?client_id={_googleOptions.ClientId}" +
-            $"&redirect_uri={Uri.EscapeDataString(_googleOptions.WebRedirectUri)}" +
-            $"&response_type=code" +
-            $"&scope=openid%20email%20profile";
+        if (string.IsNullOrWhiteSpace(_googleOptions.ClientId) ||
+            string.IsNullOrWhiteSpace(_googleOptions.ClientSecret) ||
+            !Uri.TryCreate(_googleOptions.WebRedirectUri, UriKind.Absolute, out var webRedirectUri) ||
+            !Uri.TryCreate(_googleOptions.ApiRedirectUri, UriKind.Absolute, out _))
+        {
+            return Problem(
+                detail: "Configura ClientId, ClientSecret, WebRedirectUri y ApiRedirectUri para Google OAuth.",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        var query = new Dictionary<string, string>
+        {
+            ["client_id"] = _googleOptions.ClientId,
+            ["redirect_uri"] = webRedirectUri.AbsoluteUri,
+            ["response_type"] = "code",
+            ["scope"] = "openid email profile"
+        };
+        var queryString = string.Join(
+            "&",
+            query.Select(parameter =>
+                $"{Uri.EscapeDataString(parameter.Key)}={Uri.EscapeDataString(parameter.Value)}"));
+        var url = $"https://accounts.google.com/o/oauth2/v2/auth?{queryString}";
 
         return Ok(new { url });
     }
