@@ -1,15 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { getAdminProducts, getStockMovements, adjustProductStock } from '../api/admin'
+import { useTranslations } from '../../i18n/ui.js'
 
 const LOW_STOCK = 3
-
-const REASON_LABELS = {
-  Initial: 'Inventario inicial',
-  Sale: 'Venta',
-  Purchase: 'Compra a proveedor',
-  Adjustment: 'Ajuste manual',
-  Cancellation: 'Cancelación de orden',
-}
 
 function StockBadge({ stock }) {
   const low = stock <= LOW_STOCK
@@ -29,7 +22,8 @@ function StockBadge({ stock }) {
   )
 }
 
-export default function Inventory() {
+export default function Inventory({ locale = 'es' }) {
+  const t = useTranslations(locale)
   const [products, setProducts] = useState([])
   const [movements, setMovements] = useState([])
   const [filter, setFilter] = useState('')
@@ -51,13 +45,13 @@ export default function Inventory() {
 
   async function adjust(p) {
     const input = prompt(
-      `Ajustar stock de "${p.name}" (actual: ${p.stock}).\nEscribe un número positivo para sumar o negativo para restar:`
+      `${t('admin.adjustStock')} "${p.name}" (${t('admin.stock')}: ${p.stock}).\n${locale === 'en' ? 'Enter a positive number to add or a negative number to subtract:' : 'Escribe un número positivo para sumar o negativo para restar:'}`
     )
     if (input === null) return
 
     const qty = Number.parseInt(input, 10)
     if (!Number.isInteger(qty) || qty === 0) {
-      setError('Escribe un número entero distinto de cero.')
+      setError(locale === 'en' ? 'Enter a non-zero whole number.' : 'Escribe un número entero distinto de cero.')
       return
     }
 
@@ -74,14 +68,14 @@ export default function Inventory() {
       {error && <div className="alert">{error}</div>}
 
       <div className="card table-wrap">
-        <h3>Existencias</h3>
+        <h3>{t('admin.stockTitle')}</h3>
         <table className="table">
           <thead>
             <tr>
-              <th>Producto</th>
-              <th>Categoría</th>
-              <th>Stock</th>
-              <th>Acciones</th>
+              <th>{t('admin.name')}</th>
+              <th>{t('admin.category')}</th>
+              <th>{t('admin.stock')}</th>
+              <th>{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -94,21 +88,21 @@ export default function Inventory() {
                   <td><StockBadge stock={p.stock} /></td>
                   <td>
                     <button className="btn secondary" onClick={() => adjust(p)}>
-                      Ajustar
+                      {t('admin.adjust')}
                     </button>
                   </td>
                 </tr>
               ))}
           </tbody>
         </table>
-        {!products.length && <div className="empty">No hay productos.</div>}
+        {!products.length && <div className="empty">{t('admin.noProducts')}</div>}
       </div>
 
       <div className="card table-wrap">
         <div className="actions">
-          <h3 style={{ flex: 1 }}>Historial de movimientos</h3>
+          <h3 style={{ flex: 1 }}>{t('admin.movements')}</h3>
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option className="hammersmithOdeon" value="">Todos los productos</option>
+            <option className="hammersmithOdeon" value="">{t('admin.allProducts')}</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
@@ -117,28 +111,34 @@ export default function Inventory() {
         <table className="table">
           <thead>
             <tr>
-              <th>Fecha</th>
-              <th>Producto</th>
-              <th>Cantidad</th>
-              <th>Motivo</th>
-              <th>Usuario</th>
+              <th>{t('admin.date')}</th>
+              <th>{t('admin.name')}</th>
+              <th>{t('admin.quantity')}</th>
+              <th>{t('admin.reason')}</th>
+              <th>{t('admin.user')}</th>
             </tr>
           </thead>
           <tbody>
             {movements.map((m) => (
               <tr key={m.id}>
-                <td>{new Date(m.createdAt).toLocaleString('es-MX')}</td>
+                <td>{new Date(m.createdAt).toLocaleString(locale === 'en' ? 'en-US' : 'es-MX')}</td>
                 <td>{m.productName}</td>
                 <td style={{ fontWeight: 600, color: m.quantity > 0 ? '#065f46' : '#991b1b' }}>
                   {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
                 </td>
-                <td>{REASON_LABELS[m.reason] || m.reason}</td>
+                <td>{{
+                  Initial: t('admin.initial'),
+                  Sale: t('admin.sale'),
+                  Purchase: t('admin.purchase'),
+                  Adjustment: t('admin.manual'),
+                  Cancellation: t('admin.cancellation'),
+                }[m.reason] || m.reason}</td>
                 <td>{m.createdBy}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {!movements.length && <div className="empty">Sin movimientos todavía.</div>}
+        {!movements.length && <div className="empty">{t('admin.noMovements')}</div>}
       </div>
     </div>
   )

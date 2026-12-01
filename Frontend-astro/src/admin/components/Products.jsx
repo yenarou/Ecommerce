@@ -11,8 +11,10 @@ import {
   uploadProductImage,
   updateProductImage,
 } from '../api/admin'
+import { useTranslations } from '../../i18n/ui.js'
 
-function ProductForm({ product, categories, onClose, onSaved }) {
+function ProductForm({ product, categories, onClose, onSaved, locale }) {
+  const t = useTranslations(locale)
   const [form, setForm] = useState({
     name: product?.name || '',
     description: product?.description || '',
@@ -75,7 +77,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
     <div className="modal-backdrop">
       <div className="modal">
         <div className="modal-head">
-          <h2>{product ? 'Editar producto' : 'Nuevo producto'}</h2>
+          <h2>{product ? t('admin.editProduct') : t('admin.newProduct')}</h2>
           <button className="btn secondary" onClick={onClose}>
             ×
           </button>
@@ -86,7 +88,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
         <form className="form" onSubmit={submit}>
           <div className="grid grid-2">
             <div className="field">
-              <label>Nombre</label>
+              <label>{t('admin.name')}</label>
               <input
                 value={form.name}
                 onChange={(e) => set('name', e.target.value)}
@@ -94,7 +96,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
               />
             </div>
             <div className="field">
-              <label>Categoría</label>
+              <label>{t('admin.category')}</label>
               <select
                 value={form.categoryId}
                 onChange={(e) => set('categoryId', e.target.value)}
@@ -110,7 +112,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
           </div>
 
           <div className="field">
-            <label>Descripción</label>
+            <label>{t('admin.description')}</label>
             <textarea
               value={form.description}
               onChange={(e) => set('description', e.target.value)}
@@ -120,7 +122,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
 
           <div className="grid grid-2">
             <div className="field">
-              <label>Precio</label>
+              <label>{t('admin.price')}</label>
               <input
                 type="number"
                 min="0"
@@ -131,7 +133,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
               />
             </div>
             <div className="field">
-              <label>Moneda</label>
+              <label>{t('admin.currency')}</label>
               <input
                 value={form.currency}
                 onChange={(e) => set('currency', e.target.value)}
@@ -139,7 +141,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
               />
             </div>
             <div className="field">
-              <label>Stock</label>
+              <label>{t('admin.stock')}</label>
               <input
                 type="number"
                 min="0"
@@ -149,7 +151,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
               />
             </div>
             <div className="field">
-              <label>Imagen</label>
+              <label>{t('admin.image')}</label>
               <input
                 type="file"
                 accept="image/*"
@@ -159,10 +161,10 @@ function ProductForm({ product, categories, onClose, onSaved }) {
 
           <div className="actions">
             <button className="btn" disabled={busy}>
-              {busy ? 'Guardando...' : 'Guardar'}
+              {busy ? t('admin.saving') : t('admin.save')}
             </button>
             <button type="button" className="btn secondary" onClick={onClose}>
-              Cancelar
+              {t('admin.cancel')}
             </button>
           </div>
         </form>
@@ -171,7 +173,8 @@ function ProductForm({ product, categories, onClose, onSaved }) {
   )
 }
 
-export default function Products() {
+export default function Products({ locale = 'es' }) {
+  const t = useTranslations(locale)
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [edit, setEdit] = useState(null)
@@ -197,7 +200,7 @@ export default function Products() {
   )
 
   async function remove(p) {
-    if (!confirm(`¿Eliminar ${p.name}?`)) return
+    if (!confirm(`${t('admin.delete')} ${p.name}?`)) return
     try {
       await deleteProduct(p.id)
       load()
@@ -207,7 +210,7 @@ export default function Products() {
   }
 
   async function stock(p) {
-    const v = prompt('Nuevo stock', p.stock)
+    const v = prompt(t('admin.stock'), p.stock)
     if (v === null) return
     try {
       await updateProductStock(p.id, Number(v))
@@ -218,7 +221,7 @@ export default function Products() {
   }
 
   async function price(p) {
-    const v = prompt('Nuevo precio', p.price)
+    const v = prompt(t('admin.price'), p.price)
     if (v === null) return
     try {
       await updateProductPrice(p.id, Number(v), p.currency)
@@ -246,10 +249,10 @@ export default function Products() {
               setShow(true)
             }}
           >
-            + Nuevo producto
+            + {t('admin.newProduct')}
           </button>
           <input
-            placeholder="Buscar producto..."
+            placeholder={t('admin.search')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{
@@ -268,12 +271,12 @@ export default function Products() {
         <table className="table">
           <thead>
             <tr>
-              <th>Producto</th>
-              <th>Categoría</th>
-              <th>Precio</th>
-              <th>Stock</th>
-              <th>Estado</th>
-              <th>Acciones</th>
+              <th>{t('admin.name')}</th>
+              <th>{t('admin.category')}</th>
+              <th>{t('admin.price')}</th>
+              <th>{t('admin.stock')}</th>
+              <th>{t('admin.status')}</th>
+              <th>{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -294,7 +297,7 @@ export default function Products() {
                   {p.price} {p.currency}
                 </td>
                 <td>{p.stock}</td>
-                <td>{p.isPublished === false ? 'Oculto' : 'Publicado'}</td>
+                <td>{p.isPublished === false ? t('admin.hidden') : t('admin.published')}</td>
                 <td>
                   <div className="actions">
                     <button
@@ -304,7 +307,7 @@ export default function Products() {
                         setShow(true)
                       }}
                     >
-                      Editar
+                      {t('admin.edit')}
                     </button>
                     {/*<button className="btn secondary" onClick={() => price(p)}>
                       Precio
@@ -313,7 +316,7 @@ export default function Products() {
                       Stock
                     </button>*/}
                     <button className="btn danger" onClick={() => remove(p)}>
-                      Eliminar
+                      {t('admin.delete')}
                     </button>
                   </div>
                 </td>
@@ -322,13 +325,14 @@ export default function Products() {
           </tbody>
         </table>
 
-        {!list.length && <div className="empty">No hay productos.</div>}
+        {!list.length && <div className="empty">{t('admin.noProducts')}</div>}
       </div>
 
       {show && (
         <ProductForm
           product={edit}
           categories={categories}
+          locale={locale}
           onClose={() => setShow(false)}
           onSaved={() => {
             setShow(false)

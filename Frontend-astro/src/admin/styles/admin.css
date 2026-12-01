@@ -119,6 +119,24 @@ body {
   color: var(--ink);
 }
 
+.topbar-actions,
+.admin-language {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.admin-language .btn {
+  min-width: 44px;
+  padding: 8px 10px;
+}
+
+.admin-language .btn[aria-pressed="true"] {
+  background: var(--thread);
+  color: #fff;
+  border-color: var(--thread);
+}
+
 /* =========================
    CARDS
    ========================= */

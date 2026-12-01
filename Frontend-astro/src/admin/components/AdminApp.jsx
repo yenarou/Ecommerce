@@ -7,17 +7,18 @@ import Categories from './Categories.jsx'
 import Orders from './Orders.jsx'
 import Graphs from './Graphs.jsx'
 import Inventory from './Inventory.jsx'
+import { useTranslations, rutaLocal } from '../../i18n/ui.js'
 
-const links = [
-  ['dashboard', 'Dashboard'],
-  ['products', 'Productos'],
-  ['categories', 'Categorías'],
-  ['orders', 'Órdenes'],
-  ['graphs', 'Gráficas'],
-  ['inventory', 'Inventario'],
-]
-
-export default function AdminApp() {
+export default function AdminApp({ locale = 'es' }) {
+  const t = useTranslations(locale)
+  const links = [
+    ['dashboard', t('admin.dashboard')],
+    ['products', t('admin.products')],
+    ['categories', t('admin.categories')],
+    ['orders', t('admin.orders')],
+    ['graphs', t('admin.graphs')],
+    ['inventory', t('admin.inventory')],
+  ]
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
   const clearCart = useCartStore((s) => s.clearCart)
@@ -28,11 +29,11 @@ export default function AdminApp() {
 
   useEffect(() => {
     if (saliendo.current) return
-    if (!user) window.location.href = '/login'
-    else if (!esAdmin) window.location.href = '/'
-  }, [user, esAdmin])
+    if (!user) window.location.href = rutaLocal(locale, '/login')
+    else if (!esAdmin) window.location.href = rutaLocal(locale, '/')
+  }, [user, esAdmin, locale])
 
-  const current = useMemo(() => links.find((x) => x[0] === section)?.[1] || 'Dashboard', [section])
+  const current = useMemo(() => links.find((x) => x[0] === section)?.[1] || t('admin.dashboard'), [section, locale])
 
   if (!esAdmin) return null
 
@@ -40,13 +41,17 @@ export default function AdminApp() {
     saliendo.current = true
     logout()
     clearCart()
-    window.location.href = '/'
+    window.location.href = rutaLocal(locale, '/')
+  }
+
+  function changeLanguage(nextLocale) {
+    window.location.href = nextLocale === 'en' ? '/en/admin' : '/admin'
   }
 
   return (
     <div className="admin-shell">
       <aside className="sidebar">
-        <div className="brand">Hilo y Alma <span> <br></br>Panel del admin</span></div>
+        <div className="brand">Hilo y Alma <span> <br></br>{t('admin.panel')}</span></div>
         <nav className="nav">
           {links.map(([id, label]) => (
             <a href={`#${id}`} className={section === id ? 'active' : ''} onClick={(e) => { e.preventDefault(); setSection(id) }} key={id}>{label}</a>
@@ -61,15 +66,19 @@ export default function AdminApp() {
         </div>
         <div className="topbar">
           <h1>{current}</h1>
-          <a href="/" className="btn secondary">Volver a la tienda</a>
-          <button className="btn secondary" onClick={handleLogout}>Cerrar sesión</button>
+          <a href={rutaLocal(locale, '/')} className="btn secondary">{t('admin.store')}</a>
+          <div className="admin-language" aria-label={t('admin.idioma')}>
+            <button type="button" className="btn secondary" aria-pressed={locale === 'es'} onClick={() => changeLanguage('es')}>ES</button>
+            <button type="button" className="btn secondary" aria-pressed={locale === 'en'} onClick={() => changeLanguage('en')}>EN</button>
+          </div>
+          <button className="btn secondary" onClick={handleLogout}>{t('admin.logout')}</button>
         </div>
-        {section === 'dashboard' && <Dashboard />}
-        {section === 'products' && <Products />}
-        {section === 'categories' && <Categories />}
-        {section === 'orders' && <Orders />}
-        {section === 'graphs' && <Graphs />}
-        {section === 'inventory' && <Inventory />}
+        {section === 'dashboard' && <Dashboard locale={locale} />}
+        {section === 'products' && <Products locale={locale} />}
+        {section === 'categories' && <Categories locale={locale} />}
+        {section === 'orders' && <Orders locale={locale} />}
+        {section === 'graphs' && <Graphs locale={locale} />}
+        {section === 'inventory' && <Inventory locale={locale} />}
       </main>
     </div>
   )
