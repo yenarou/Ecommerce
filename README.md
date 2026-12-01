@@ -18,6 +18,8 @@ Si cambias las claves, reconstruye: `docker compose up -d --build`.
 
 En producción, configura en el servicio del backend `Cors__AllowedOrigins` con el origen exacto del frontend (incluye `https://`, sin ruta ni `/` final). Para permitir más de uno, sepáralos por comas. Por ejemplo: `https://tu-tienda.example`.
 
+En Railway, configura además `ApiBaseUrl=https://<dominio-backend>` en el backend y `PUBLIC_API_URL=https://<dominio-backend>/graphql` en el frontend. El primero debe ser el origen público de la API, sin `/graphql`; el segundo es una variable de build del frontend. Si montas un volumen persistente para las imágenes subidas, usa `/app/wwwroot/images`.
+
 Para iniciar sesión con Google en Railway, configura `Google__ClientId`, `Google__ClientSecret`, `Google__WebRedirectUri` y `Google__ApiRedirectUri` en el backend. `Google__WebRedirectUri` debe ser `https://<dominio-backend>/api/v1/auth/google/callback` y registrarse exactamente como URI de redirección autorizada en Google Cloud. `Google__ApiRedirectUri` debe ser `https://<dominio-frontend>/api/auth/callback`.
 
 ## Arranque

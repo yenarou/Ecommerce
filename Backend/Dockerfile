@@ -13,4 +13,5 @@ WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "ECommerce.Api.dll"]
+COPY --from=build /app/publish/wwwroot/images /app/default-images
+ENTRYPOINT ["sh", "-c", "cp -a --update=none /app/default-images/. /app/wwwroot/images/ && exec dotnet ECommerce.Api.dll"]
