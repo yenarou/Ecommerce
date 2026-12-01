@@ -5,8 +5,10 @@ import {
   getCategories,
   updateCategory,
 } from '../api/admin'
+import { useTranslations } from '../../i18n/ui.js'
 
-export default function Categories() {
+export default function Categories({ locale = 'es' }) {
+  const t = useTranslations(locale)
   const [items, setItems] = useState([])
   const [edit, setEdit] = useState(null)
   const [error, setError] = useState('')
@@ -56,7 +58,7 @@ export default function Categories() {
   }
 
   async function remove(c) {
-    if (!confirm(`¿Eliminar ${c.name}?`)) return
+    if (!confirm(`${t('admin.delete')} ${c.name}?`)) return
     try {
       await deleteCategory(c.id)
       load()
@@ -68,7 +70,7 @@ export default function Categories() {
   return (
     <div className="grid grid-2">
       <div className="card">
-        <h2>{edit ? 'Editar categoría' : 'Nueva categoría'}</h2>
+        <h2>{edit ? t('admin.editCategory') : t('admin.newCategory')}</h2>
         {error && <div className="alert">{error}</div>}
 
         <form className="form" onSubmit={save}>
@@ -83,7 +85,7 @@ export default function Categories() {
           </div>
 
           <div className="field">
-            <label>Nombre</label>
+            <label>{t('admin.name')}</label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -92,7 +94,7 @@ export default function Categories() {
           </div>
 
           <div className="field">
-            <label>Descripción</label>
+            <label>{t('admin.description')}</label>
             <textarea
               value={form.description}
               onChange={(e) =>
@@ -103,7 +105,7 @@ export default function Categories() {
 
           <div className="actions">
             <button className="btn" disabled={busy}>
-              {busy ? 'Guardando...' : 'Guardar'}
+              {busy ? t('admin.saving') : t('admin.save')}
             </button>
             {edit && (
               <button
@@ -111,7 +113,7 @@ export default function Categories() {
                 className="btn secondary"
                 onClick={() => open(null)}
               >
-                Cancelar
+                {t('admin.cancel')}
               </button>
             )}
           </div>
@@ -119,13 +121,13 @@ export default function Categories() {
       </div>
 
       <div className="card table-wrap">
-        <h2>Categorías</h2>
+        <h2>{t('admin.categoriesTitle')}</h2>
         <table className="table">
           <thead>
             <tr>
-              <th>Nombre</th>
-              <th>Slug</th>
-              <th>Acciones</th>
+              <th>{t('admin.name')}</th>
+              <th>{t('admin.slug')}</th>
+              <th>{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -139,13 +141,13 @@ export default function Categories() {
                       className="btn secondary"
                       onClick={() => open(c)}
                     >
-                      Editar
+                      {t('admin.edit')}
                     </button>
                     <button
                       className="btn danger"
                       onClick={() => remove(c)}
                     >
-                      Eliminar
+                      {t('admin.delete')}
                     </button>
                   </div>
                 </td>

@@ -4,7 +4,7 @@ import {
   BarChart, Bar, PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import { getAdminOrders, getAdminProducts } from '../api/admin'
-import { STATUS_LABELS } from '../lib/config'
+import { useTranslations } from '../../i18n/ui.js'
 
 const STATUS_COLORS = {
   Pending: '#f59e0b',
@@ -14,14 +14,16 @@ const STATUS_COLORS = {
   Cancelled: '#ef4444',
 }
 
-const money = (n) =>
-  Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })
+const money = (n, locale) =>
+  Number(n).toLocaleString(locale === 'en' ? 'en-US' : 'es-MX', { style: 'currency', currency: 'MXN' })
 
-function Empty() {
-  return <div className="empty">Sin datos todavía.</div>
+function Empty({ locale }) {
+  const t = useTranslations(locale)
+  return <div className="empty">{t('admin.noData')}</div>
 }
 
-export default function Dashboard() {
+export default function Dashboard({ locale = 'es' }) {
+  const t = useTranslations(locale)
   const [orders, setOrders] = useState([])
   const [products, setProducts] = useState([])
   const [error, setError] = useState('')
@@ -56,7 +58,14 @@ export default function Dashboard() {
     orders.forEach((o) => {
       byStatus[o.status] = (byStatus[o.status] || 0) + 1
     })
-    const statuses = Object.entries(byStatus).map(([key, value]) => ({ key, name: STATUS_LABELS[key] || key, value }))
+    const statusNames = {
+      Pending: t('admin.pendingStatus'),
+      Confirmed: t('admin.confirmedStatus'),
+      Shipped: t('admin.shippedStatus'),
+      Delivered: t('admin.deliveredStatus'),
+      Cancelled: t('admin.cancelledStatus'),
+    }
+    const statuses = Object.entries(byStatus).map(([key, value]) => ({ key, name: statusNames[key] || key, value }))
 
     const byProduct = {}
     valid.forEach((o) =>
@@ -78,7 +87,7 @@ export default function Dashboard() {
       statuses,
       top,
     }
-  }, [orders])
+  }, [orders, locale])
 
   const lowStock = useMemo(
     () =>
@@ -94,14 +103,14 @@ export default function Dashboard() {
       {error && <div className="alert">{error}</div>}
 
       <div className="grid grid-2">
-        <div className="card"><small>Ventas</small><h2>{money(stats.revenue)}</h2></div>
-        <div className="card"><small>Órdenes</small><h2>{stats.count}</h2></div>
-        <div className="card"><small>Ticket promedio</small><h2>{money(stats.avg)}</h2></div>
-        <div className="card"><small>Pendientes</small><h2>{stats.pending}</h2></div>
+        <div className="card"><small>{t('admin.sales')}</small><h2>{money(stats.revenue, locale)}</h2></div>
+        <div className="card"><small>{t('admin.orders')}</small><h2>{stats.count}</h2></div>
+        <div className="card"><small>{t('admin.avgTicket')}</small><h2>{money(stats.avg, locale)}</h2></div>
+        <div className="card"><small>{t('admin.pending')}</small><h2>{stats.pending}</h2></div>
       </div>
 
       <div className="card">
-        <h3>Ventas por día</h3>
+        <h3>{t('admin.salesByDay')}</h3>
         {stats.sales.length ? (
           <div style={{ height: 280 }}>
             <ResponsiveContainer>
@@ -109,17 +118,17 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="day" />
                 <YAxis />
-                <Tooltip formatter={(v) => money(v)} />
+                <Tooltip formatter={(v) => money(v, locale)} />
                 <Line type="monotone" dataKey="total" stroke="#3b82f6" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
           </div>
-        ) : <Empty />}
+        ) : <Empty locale={locale} />}
       </div>
 
       <div className="grid grid-2">
         <div className="card">
-          <h3>Productos más vendidos</h3>
+          <h3>{t('admin.topProducts')}</h3>
           {stats.top.length ? (
             <div style={{ height: 280 }}>
               <ResponsiveContainer>
@@ -128,15 +137,15 @@ export default function Dashboard() {
                   <XAxis type="number" allowDecimals={false} />
                   <YAxis type="category" dataKey="name" width={120} />
                   <Tooltip />
-                  <Bar dataKey="qty" name="Unidades" fill="#b3b910" />
+                  <Bar dataKey="qty" name={t('admin.units')} fill="#b3b910" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          ) : <Empty />}
+          ) : <Empty locale={locale} />}
         </div>
 
         <div className="card">
-          <h3>Órdenes por estado</h3>
+          <h3>{t('admin.ordersByStatus')}</h3>
           {stats.statuses.length ? (
             <div style={{ height: 280 }}>
               <ResponsiveContainer>
@@ -151,12 +160,12 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
             </div>
-          ) : <Empty />}
+          ) : <Empty locale={locale} />}
         </div>
       </div>
 
       <div className="card">
-        <h3>Productos con menos stock</h3>
+        <h3>{t('admin.lowStock')}</h3>
         {lowStock.length ? (
           <div style={{ height: 280 }}>
             <ResponsiveContainer>
@@ -169,7 +178,7 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        ) : <Empty />}
+        ) : <Empty locale={locale} />}
       </div>
     </div>
   )

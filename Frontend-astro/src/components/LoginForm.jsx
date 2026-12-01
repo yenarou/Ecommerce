@@ -27,7 +27,9 @@ export default function LoginForm({ locale = 'es' }) {
       const user = await login(form.email, form.password)
       setUser(user)
       await useCartStore.getState().loadFromServer()
-      window.location.href = user.rol === 'Admin' ? '/admin' : getRelativeLocaleUrl(locale, '/')
+      window.location.href = user.rol === 'Admin'
+        ? (locale === 'en' ? '/en/admin' : '/admin')
+        : getRelativeLocaleUrl(locale, '/')
     } catch (err) {
       setError(err.message || t('au.errLogin'))
       setLoading(false)
