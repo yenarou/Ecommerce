@@ -1,4 +1,5 @@
 import { getGraphQLWebSocketUrl, gql } from './client'
+import { categorySlugFromName } from '../i18n'
 
 function normalizeProduct(p) {
   if (!p) return null
