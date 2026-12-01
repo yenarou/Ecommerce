@@ -104,7 +104,14 @@ public class PaymentWebhookControllerTests
         IOrderRepository orderRepository,
         IProductRepository productRepository)
     {
-        var confirmation = new ConfirmOrderPaymentUseCase(orderRepository, productRepository);
+        var emailSender = new Mock<IOrderEmailSender>();
+        emailSender
+            .Setup(sender => sender.SendOrderConfirmation(It.IsAny<Order>()))
+            .Returns(Task.CompletedTask);
+        var confirmation = new ConfirmOrderPaymentUseCase(
+            orderRepository,
+            productRepository,
+            emailSender.Object);
         return new PaymentWebhookController(
             gateway,
             confirmation,

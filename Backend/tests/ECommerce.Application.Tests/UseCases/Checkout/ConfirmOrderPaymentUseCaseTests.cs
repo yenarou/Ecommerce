@@ -1,3 +1,4 @@
+using ECommerce.Application.Interfaces;
 using ECommerce.Application.UseCases.Checkout;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Exceptions;
@@ -11,13 +12,18 @@ public class ConfirmOrderPaymentUseCaseTests
 {
     private readonly Mock<IOrderRepository> _orderRepository = new();
     private readonly Mock<IProductRepository> _productRepository = new();
+    private readonly Mock<IOrderEmailSender> _emailSender = new();
     private readonly ConfirmOrderPaymentUseCase _useCase;
 
     public ConfirmOrderPaymentUseCaseTests()
     {
+        _emailSender
+            .Setup(sender => sender.SendOrderConfirmation(It.IsAny<Order>()))
+            .Returns(Task.CompletedTask);
         _useCase = new ConfirmOrderPaymentUseCase(
             _orderRepository.Object,
-            _productRepository.Object);
+            _productRepository.Object,
+            _emailSender.Object);
     }
 
     [Fact]

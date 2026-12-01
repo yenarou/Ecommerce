@@ -14,14 +14,19 @@ public class PayOrderUseCaseTests
     private readonly Mock<ICurrentUser> _currentUser = new();
     private readonly Mock<IOrderRepository> _orderRepository = new();
     private readonly Mock<IProductRepository> _productRepository = new();
+    private readonly Mock<IOrderEmailSender> _emailSender = new();
     private readonly Mock<IPaymentGateway> _paymentGateway = new();
     private readonly ConfirmOrderPaymentUseCase _confirmOrderPayment;
 
     public PayOrderUseCaseTests()
     {
+        _emailSender
+            .Setup(sender => sender.SendOrderConfirmation(It.IsAny<Order>()))
+            .Returns(Task.CompletedTask);
         _confirmOrderPayment = new ConfirmOrderPaymentUseCase(
             _orderRepository.Object,
-            _productRepository.Object);
+            _productRepository.Object,
+            _emailSender.Object);
     }
 
     [Fact]
