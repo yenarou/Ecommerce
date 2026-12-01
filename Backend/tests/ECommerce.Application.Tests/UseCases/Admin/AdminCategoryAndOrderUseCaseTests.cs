@@ -1,3 +1,4 @@
+using ECommerce.Application.Interfaces;
 using ECommerce.Application.UseCases.Admin.Categories;
 using ECommerce.Application.UseCases.Admin.Orders;
 using ECommerce.Domain.Entities;
@@ -75,19 +76,39 @@ public class AdminCategoryAndOrderUseCaseTests
         repository.Verify(repo => repo.Delete(category.Id), Times.Once);
     }
 
-    [Fact]
-    public async Task UpdateOrderStatus_TransitionsAndSavesOrder()
+    [Theory]
+    [InlineData("Pending", "Confirmed")]
+    [InlineData("Pending", "Cancelled")]
+    [InlineData("Confirmed", "Shipped")]
+    [InlineData("Confirmed", "Cancelled")]
+    [InlineData("Shipped", "Delivered")]
+    public async Task UpdateOrderStatus_TransitionsSavesAndNotifies(string currentStatus, string nextStatus)
     {
         var order = CreateOrder();
+        if (currentStatus == "Confirmed")
+            order.UpdateStatus(OrderStatus.Confirmed);
+        else if (currentStatus == "Shipped")
+        {
+            order.UpdateStatus(OrderStatus.Confirmed);
+            order.UpdateStatus(OrderStatus.Shipped);
+        }
+
         var repository = new Mock<IOrderRepository>();
         repository.Setup(repo => repo.GetById(order.Id)).ReturnsAsync(order);
         repository.Setup(repo => repo.Save(order)).Returns(Task.CompletedTask);
-        var useCase = new UpdateOrderStatusUseCase(repository.Object);
+        var emailSender = new Mock<IOrderEmailSender>();
+        emailSender
+            .Setup(sender => sender.SendOrderStatusUpdate(It.IsAny<Order>()))
+            .Returns(Task.CompletedTask);
+        var useCase = new UpdateOrderStatusUseCase(repository.Object, emailSender.Object);
 
-        await useCase.Execute(order.Id, "Confirmed");
+        await useCase.Execute(order.Id, nextStatus);
 
-        Assert.Equal(OrderStatus.Confirmed, order.Status);
+        Assert.Equal(OrderStatus.FromString(nextStatus), order.Status);
         repository.Verify(repo => repo.Save(order), Times.Once);
+        emailSender.Verify(
+            sender => sender.SendOrderStatusUpdate(It.Is<Order>(updated => updated.Status == OrderStatus.FromString(nextStatus))),
+            Times.Once);
     }
 
     [Fact]
@@ -96,7 +117,7 @@ public class AdminCategoryAndOrderUseCaseTests
         var repository = new Mock<IOrderRepository>();
         var missingId = Guid.NewGuid();
         repository.Setup(repo => repo.GetById(missingId)).ReturnsAsync((Order?)null);
-        var useCase = new UpdateOrderStatusUseCase(repository.Object);
+        var useCase = new UpdateOrderStatusUseCase(repository.Object, Mock.Of<IOrderEmailSender>());
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             useCase.Execute(missingId, "Confirmed"));

@@ -106,7 +106,7 @@ public class PaymentWebhookControllerTests
     {
         var emailSender = new Mock<IOrderEmailSender>();
         emailSender
-            .Setup(sender => sender.SendOrderConfirmation(It.IsAny<Order>()))
+            .Setup(sender => sender.SendOrderStatusUpdate(It.IsAny<Order>()))
             .Returns(Task.CompletedTask);
         var confirmation = new ConfirmOrderPaymentUseCase(
             orderRepository,

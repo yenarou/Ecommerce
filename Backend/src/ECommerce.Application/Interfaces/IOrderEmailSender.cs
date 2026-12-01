@@ -4,5 +4,5 @@ namespace ECommerce.Application.Interfaces;
 
 public interface IOrderEmailSender
 {
-    Task SendOrderConfirmation(Order order);
+    Task SendOrderStatusUpdate(Order order);
 }
