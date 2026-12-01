@@ -1,3 +1,4 @@
+using ECommerce.Application.Interfaces;
 using ECommerce.Domain.Repositories;
 using ECommerce.Domain.ValueObjects;
 
@@ -5,14 +6,14 @@ namespace ECommerce.Application.UseCases.Checkout;
 
 public class ConfirmOrderPaymentUseCase(
     IOrderRepository orderRepository,
-    IProductRepository productRepository)
+    IProductRepository productRepository,
+    IOrderEmailSender emailSender)
 {
     public async Task Execute(Guid orderId)
     {
         var order = await orderRepository.GetById(orderId)
             ?? throw new InvalidOperationException("Order not found.");
 
-        // si ya no está pendiente, no se vuelve a descontar nada
         if (!order.Status.Equals(OrderStatus.Pending))
             return;
 
@@ -29,5 +30,6 @@ public class ConfirmOrderPaymentUseCase(
         order.UpdateStatus(OrderStatus.Confirmed);
 
         await orderRepository.Save(order);
+        await emailSender.SendOrderConfirmation(order);
     }
 }

@@ -21,6 +21,8 @@ services:
       Google__WebRedirectUri: http://localhost:14001/api/v1/auth/google/callback
       Google__ApiRedirectUri: http://localhost:15174/api/auth/callback
       Jwt__SecretKey: ${JWT_SECRET_KEY}
+      SendGrid__ApiKey: ${SENDGRID_API_KEY:-}
+      SendGrid__FromEmail: ${SENDGRID_FROM_EMAIL:-}
 
       MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN}
 
