@@ -28,14 +28,18 @@ describe('CartBootstrap', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('surfaces cart-loading failures to the user', async () => {
+  it('keeps the locally saved cart and does not show server-load failures in the page chrome', async () => {
+    const product = { id: 'product-1', name: 'Figura', price: 20, stock: 5 }
+    useCartStore.getState().addItem(product, 2, '', false)
     loadFromServer.mockRejectedValue(new Error('Cart service unavailable'))
     useAuth.getState().setUser({ token: 'session-token' })
+    vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<CartBootstrap />)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'No se pudo cargar el carrito guardado: Cart service unavailable',
-    )
+    await vi.waitFor(() => expect(loadFromServer).toHaveBeenCalledOnce())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByText(/No se pudo cargar el carrito guardado/)).not.toBeInTheDocument()
+    expect(useCartStore.getState().items).toHaveLength(1)
     expect(loadFromServer).toHaveBeenCalledOnce()
   })
 })
