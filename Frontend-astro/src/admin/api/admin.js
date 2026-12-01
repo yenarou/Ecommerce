@@ -124,7 +124,7 @@ export async function getAdminOrders() {
   const data = await gql(`query {
     adminOrders {
       id customerName customerEmail createdAt updatedAt status total currency
-      items { name quantity }
+      items { id name quantity unitPrice customization { description isWrap additionalPrice } }
     }
   }`)
   return data.adminOrders || []
