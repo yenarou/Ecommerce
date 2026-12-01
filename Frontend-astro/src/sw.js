@@ -12,23 +12,65 @@ const isSameOrigin = ({ url }) => url.origin === self.location.origin
 const isNavigation = ({ request }) => request.mode === 'navigate'
 const appAssetPath = /\.(?:css|js|mjs|woff2?)$/i
 
+function hashText(text) {
+  let hash = 2166136261
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0).toString(36)
+}
+
 async function cacheOfflineEntryPoints() {
   const cache = await caches.open('catalog-pages')
+  const queue = ['/', '/carrito', '/en/', '/en/carrito', '/zh-CN/', '/zh-CN/carrito']
+  const visited = new Set()
 
-  for (const pathname of ['/', '/carrito', '/en/', '/en/carrito', '/zh-CN/', '/zh-CN/carrito']) {
-    const request = new Request(new URL(pathname, self.location.origin), {
+  while (queue.length > 0 && visited.size < 250) {
+    const pathname = queue.shift()
+    const normalizedPathname = pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname
+    if (visited.has(normalizedPathname)) continue
+    visited.add(normalizedPathname)
+
+    const request = new Request(new URL(normalizedPathname, self.location.origin), {
       credentials: 'same-origin',
     })
 
     try {
       const response = await fetch(request)
       if (!response.ok) {
-        console.warn(`No se pudo guardar ${pathname} para uso sin conexión (HTTP ${response.status}).`)
+        console.warn(`No se pudo guardar ${normalizedPathname} para uso sin conexión (HTTP ${response.status}).`)
         continue
       }
-      await cache.put(request, response)
+
+      await cache.put(request, response.clone())
+
+      const contentType = response.headers.get('content-type') || ''
+      if (!contentType.includes('text/html')) continue
+
+      const html = await response.text()
+      const hrefMatches = html.matchAll(/\bhref=["']([^"'#]+)["']/gi)
+
+      for (const match of hrefMatches) {
+        let url
+        try {
+          url = new URL(match[1], self.location.origin)
+        } catch {
+          continue
+        }
+
+        if (url.origin !== self.location.origin) continue
+
+        const discoveredPath = url.pathname.endsWith('/') && url.pathname !== '/'
+          ? url.pathname.slice(0, -1)
+          : url.pathname
+
+        if (storePagePath.test(discoveredPath) && !visited.has(discoveredPath)) {
+          queue.push(discoveredPath)
+        }
+      }
     } catch (error) {
-      console.warn(`No se pudo guardar ${pathname} para uso sin conexión.`, error)
+      console.warn(`No se pudo guardar ${normalizedPathname} para uso sin conexión.`, error)
     }
   }
 }
@@ -75,10 +117,16 @@ self.addEventListener('install', (event) => {
 })
 
 registerRoute(
+  ({ request }) => request.method === 'POST',
+  handleCatalogGraphQL,
+  'POST',
+)
+
+registerRoute(
   (request) => isSameOrigin(request) && isNavigation(request) && storePagePath.test(request.url.pathname),
   new NetworkFirst({
     cacheName: 'catalog-pages',
-    plugins: [new ExpirationPlugin({ maxEntries: 50, maxAgeSeconds: 7 * 24 * 60 * 60 })],
+    plugins: [new ExpirationPlugin({ maxEntries: 250, maxAgeSeconds: 7 * 24 * 60 * 60 })],
   }),
 )
 
@@ -104,6 +152,37 @@ registerRoute(
     plugins: [new ExpirationPlugin({ maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 })],
   }),
 )
+
+async function handleCatalogGraphQL({ request }) {
+  const cache = await caches.open('catalog-api')
+
+  try {
+    const body = await request.clone().text()
+    const isReadOperation = /\b(query|products|categories|category|product)\b/i.test(body)
+      && !/\bmutation\b/i.test(body)
+
+    if (!isReadOperation) return fetch(request)
+
+    const syntheticRequest = new Request(
+      new URL(`/__catalog_api_cache__/${hashText(body)}?source=graphql`, self.location.origin),
+      { method: 'GET', credentials: 'same-origin' },
+    )
+
+    try {
+      const networkResponse = await fetch(request)
+      if (networkResponse.ok) {
+        await cache.put(syntheticRequest, networkResponse.clone())
+      }
+      return networkResponse
+    } catch (error) {
+      const cachedResponse = await cache.match(syntheticRequest)
+      if (cachedResponse) return cachedResponse
+      return Response.error()
+    }
+  } catch (error) {
+    return fetch(request)
+  }
+}
 
 setCatchHandler(async ({ request }) => {
   if (request.mode === 'navigate') {
