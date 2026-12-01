@@ -1,6 +1,7 @@
 ﻿using ECommerce.Domain.Entities;
 using ECommerce.Domain.ValueObjects;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Configuration;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -8,12 +9,15 @@ namespace ECommerce.Infrastructure.Persistence.MongoDB.Seed;
 
 public sealed class MongoDbSeeder(
     IMongoDatabase database,
-    ILogger<MongoDbSeeder> logger)
+    ILogger<MongoDbSeeder> logger,
+    IConfiguration configuration)
 {
     public async Task SeedAsync()
     {
         logger.LogInformation("Iniciando seeding de MongoDB...");
 
+        var imageBaseUrl = configuration["ApiBaseUrl"]?.TrimEnd('/')
+            ?? throw new InvalidOperationException("ApiBaseUrl is not configured.");
         var categories = database.GetCollection<Category>("categories");
         var products = database.GetCollection<Product>("products");
 
@@ -68,7 +72,7 @@ public sealed class MongoDbSeeder(
                 figuras,
                 [
                     Image.Create(
-                        "http://localhost:14001/images/products/shyguy.png",
+                        $"{imageBaseUrl}/images/products/shyguy.png",
                         "Shy-Guy tejido a mano"
                     )
                 ]
@@ -82,11 +86,11 @@ public sealed class MongoDbSeeder(
                 figuras,
                 [
                     Image.Create(
-                        "http://localhost:14001/images/products/marioycapi.png",
+                        $"{imageBaseUrl}/images/products/marioycapi.png",
                         "Mario tejido a mano"
                     ),
                     Image.Create(
-                        "http://localhost:14001/images/products/mario.png",
+                        $"{imageBaseUrl}/images/products/mario.png",
                         "Mario tejido a mano"
                     )
                 ]
@@ -100,11 +104,11 @@ public sealed class MongoDbSeeder(
                 llaveros,
                 [
                     Image.Create(
-                        "http://localhost:14001/images/products/snoopy.png",
+                        $"{imageBaseUrl}/images/products/snoopy.png",
                         "Snoop Dogg tejido"
                     ),
                     Image.Create(
-                        "http://localhost:14001/images/products/snoop.png",
+                        $"{imageBaseUrl}/images/products/snoop.png",
                         "Snoop Dogg tejido"
                     )
                 ]
@@ -118,7 +122,7 @@ public sealed class MongoDbSeeder(
                 llaveros,
                 [
                     Image.Create(
-                        "http://localhost:14001/images/products/sunflower.png",
+                        $"{imageBaseUrl}/images/products/sunflower.png",
                         "Flor del sol tejida"
                     )
                 ]
@@ -132,7 +136,7 @@ public sealed class MongoDbSeeder(
                 decoracion,
                 [
                     Image.Create(
-                        "http://localhost:14001/images/products/flores.png",
+                        $"{imageBaseUrl}/images/products/flores.png",
                         "Ramo de flores de crochet"
                     )
                 ]
@@ -146,7 +150,7 @@ public sealed class MongoDbSeeder(
                 decoracion,
                 [
                     Image.Create(
-                        "http://localhost:14001/images/products/mandalas.png",
+                        $"{imageBaseUrl}/images/products/mandalas.png",
                         "Mandalas colgantes"
                     )
                 ]
