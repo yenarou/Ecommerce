@@ -29,7 +29,6 @@ using ECommerce.Infrastructure.Persistence.PostgreSQL.Repositories;
 using ECommerce.Infrastructure.Persistence.PostgreSQL.Seed;
 using ECommerce.Infrastructure.Storage;
 using HotChocolate.Types;
-using ECommerce.Domain.Entities;
 using ECommerce.Domain.Events;
 using ECommerce.Infrastructure.Events;
 using ECommerce.Infrastructure.Events.Handlers;
@@ -41,6 +40,7 @@ using Microsoft.IdentityModel.Tokens;
 using MongoDB.Driver;
 
 using ECommerce.Infrastructure.Notifications;
+using ECommerce.Domain.Entities;
 
 using ExceptionHandlerMiddleware = ECommerce.Api.Middleware.ExceptionHandlerMiddleware;
 
@@ -142,7 +142,6 @@ builder.Services.AddScoped<DeleteCategoryUseCase>();
 
 builder.Services.AddControllers();
 builder.Services.AddHttpContextAccessor();
-builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection("Jwt"));
 builder.Services.Configure<GoogleOptions>(builder.Configuration.GetSection("Google"));
 builder.Services.Configure<MercadoPagoOptions>(builder.Configuration.GetSection("MercadoPago"));
 
@@ -178,7 +177,24 @@ builder.Services.AddHttpClient<IOrderEmailSender, SendGridOrderEmailSender>(c =>
 builder.Services.AddHttpClient<IAccountEmailSender, SendGridAccountEmailSender>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
 // Autenticación: el backend valida el token (JWT) en las rutas con [Authorize]
-var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+var configuredJwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+var jwt = new JwtOptions
+{
+    SecretKey = !string.IsNullOrWhiteSpace(configuredJwt.SecretKey)
+        ? configuredJwt.SecretKey
+        : "desarrollo-local-clave-jwt-minimo-32-caracteres-2026",
+    Issuer = !string.IsNullOrWhiteSpace(configuredJwt.Issuer) ? configuredJwt.Issuer : "Tareino",
+    Audience = !string.IsNullOrWhiteSpace(configuredJwt.Audience) ? configuredJwt.Audience : "Tareino",
+    ExpirationDays = configuredJwt.ExpirationDays > 0 ? configuredJwt.ExpirationDays : 7
+};
+builder.Services.Configure<JwtOptions>(options =>
+{
+    options.SecretKey = jwt.SecretKey;
+    options.Issuer = jwt.Issuer;
+    options.Audience = jwt.Audience;
+    options.ExpirationDays = jwt.ExpirationDays;
+});
+
 var corsOrigins = builder.Configuration["Cors:AllowedOrigins"]?
     .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
     ?? [];
@@ -299,6 +315,8 @@ using (var scope = app.Services.CreateScope())
                 ADD COLUMN IF NOT EXISTS "EmailVerificationTokenHash" text;
             ALTER TABLE "users"
                 ADD COLUMN IF NOT EXISTS "EmailVerificationTokenExpiresAt" timestamp with time zone;
+            ALTER TABLE "users"
+                ADD COLUMN IF NOT EXISTS "ReceiveEmails" boolean NOT NULL DEFAULT FALSE;
             CREATE INDEX IF NOT EXISTS "IX_users_EmailVerificationTokenHash"
                 ON "users" ("EmailVerificationTokenHash");
             """);

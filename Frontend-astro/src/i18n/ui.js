@@ -119,6 +119,7 @@ export const ui = {
     'auth.registro': 'Registrarse',
     'auth.hola': 'Hola,',
     'auth.admin': 'Panel de administración',
+    'auth.cuenta': 'Mi cuenta',
     'auth.salir': 'Salir',
 
     'pwa.instalar': 'Instalar app',
@@ -429,6 +430,7 @@ export const ui = {
     'auth.registro': 'Sign up',
     'auth.hola': 'Hi,',
     'auth.admin': 'Admin panel',
+    'auth.cuenta': 'My account',
     'auth.salir': 'Log out',
 
     'pwa.instalar': 'Install app',

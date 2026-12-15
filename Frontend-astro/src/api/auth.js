@@ -102,3 +102,25 @@ export async function getMe(token) {
   if (!res.ok) throw new Error('No se pudo validar la sesión')
   return res.json()
 }
+
+export async function updateAccount(token, username, receiveEmails) {
+  const res = await fetch('/api/auth/me', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ username, receiveEmails }),
+  })
+  if (!res.ok) throw new Error('No se pudieron guardar los cambios')
+  return res.json()
+}
+
+export async function deleteAccount(token) {
+  const res = await fetch('/api/auth/me', {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error('No se pudo eliminar la cuenta')
+  return res.json()
+}

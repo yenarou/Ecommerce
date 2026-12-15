@@ -44,6 +44,7 @@ export default function AuthLinks({ locale = 'es' }) {
     <div className="topbar__auth">
       <span className="topbar__user">{t('auth.hola')} {user.username}</span>
       <a href={getRelativeLocaleUrl(locale, '/ordenes')} className="topbar__nav-link">{t('auth.ordenes')}</a>
+      <a href={getRelativeLocaleUrl(locale, '/cuenta')} className="topbar__nav-link">{t('auth.cuenta')}</a>
       {user?.rol === 'Admin' && (
         <a href="/admin" className="topbar__nav-link">{t('auth.admin')}</a>
       )}

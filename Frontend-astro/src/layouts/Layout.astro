@@ -31,9 +31,13 @@ const alternas = Object.keys(idiomas).map((codigo) => ({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#8b3a3a" />
+    <meta name="robots" content="index,follow" />
+    <link rel="icon" type="image/png" href="/icons/pwa-192x192.png" />
+    <link rel="apple-touch-icon" href="/icons/pwa-192x192.png" />
+    <link rel="manifest" href={locale === 'en' ? '/manifest.en.webmanifest' : '/manifest.webmanifest'} />
+    <title>{title}</title>
     <link rel="canonical" href={canonical} />
     {alternas.map((a) => <link rel="alternate" hreflang={a.codigo} href={a.href} />)}
     <link rel="alternate" hreflang="x-default" href={alternas[0].href} />
@@ -44,12 +48,10 @@ const alternas = Object.keys(idiomas).map((codigo) => ({
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-
-<link rel="manifest" href={locale === 'en' ? '/manifest.en.webmanifest' : '/manifest.webmanifest'} />
-    <meta name="theme-color" content="#8b3a3a" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>

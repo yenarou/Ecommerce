@@ -41,6 +41,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.EmailVerified)
             .IsRequired();
 
+        builder.Property(user => user.ReceiveEmails)
+            .IsRequired()
+            .HasDefaultValue(false);
+
         builder.Property(user => user.EmailVerificationTokenHash)
             .IsRequired(false);
 
