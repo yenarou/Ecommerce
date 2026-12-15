@@ -1,4 +1,4 @@
-const contactEmail = 'andy@ceti.mx'
+const contactEmail = 'a23300715@ceti.mx'
 
 export const legalPages = {
   es: {
@@ -117,7 +117,7 @@ export const legalPages = {
           title: '2. Productos artesanales y personalización',
           paragraphs: [
             'Cada pieza está tejida a mano, por lo que puede presentar pequeñas variaciones de tamaño, color, textura o acabado respecto a las fotografías. Esas variaciones son parte de su carácter artesanal y no se consideran defectos.',
-            'La personalización puede incluir colores, detalles, nombres, personajes, empaque de regalo u otras indicaciones que escribas al comprar. Revisa cuidadosamente tu texto antes de confirmar el pedido. Las indicaciones ofensivas, ilegales o que vulneren derechos de terceros podrán rechazarse.',
+            'La personalización puede incluir colores, detalles, nombres, personajes, empaque de regalo u otras indicaciones que escribas al comprar. Revisa cuidadosamente tu texto antes de confirmar el pedido. Las indicaciones ofensivas, ilegales o que vulneren derechos de terceros podrán rechazarse. También nos reservamos el derecho de no elaborar el producto cuando la personalización incluya peticiones irrealistas, contrarias a nuestra capacidad artesanal o que no coincidan con la imagen y los valores de Hilo y Alma; si el pago ya fue recibido, se reembolsará conforme a las reglas aplicables.',
             'Si tu personalización requiere una aclaración o una cotización adicional, nos pondremos en contacto contigo antes de comenzar la producción. Las piezas personalizadas se elaboran exclusivamente para ti y no pueden revenderse, por lo que aplican condiciones especiales de cancelación y devolución.',
           ],
         },
@@ -313,7 +313,7 @@ export const legalPages = {
           title: '2. Handmade products and customization',
           paragraphs: [
             'Each piece is crocheted by hand, so it may show small variations in size, color, texture or finish compared with the photographs. These variations are part of its handmade character and are not considered defects.',
-            'Customization may include colors, details, names, characters, gift wrapping or other instructions you write when purchasing. Review your text carefully before confirming the order. Offensive or illegal instructions, or those that infringe third-party rights, may be rejected.',
+            'Customization may include colors, details, names, characters, gift wrapping or other instructions you write when purchasing. Review your text carefully before confirming the order. Offensive or illegal instructions, or those that infringe third-party rights, may be rejected. We also reserve the right not to make a product when the customization includes unrealistic requests, requests that exceed our handmade capabilities, or requests that do not match the image and values of Hilo y Alma; if payment has already been received, it will be refunded in accordance with the applicable rules.',
             'If your customization requires clarification or an additional quote, we will contact you before starting production. Customized pieces are made exclusively for you and cannot be resold, so special cancellation and return conditions apply.',
           ],
         },

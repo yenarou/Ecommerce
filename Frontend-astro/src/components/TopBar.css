@@ -123,6 +123,21 @@
     padding-top: var(--space-2);
     border-top: 1px dashed var(--color-line-strong);
   }
+
+  .topbar__right .lang {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .topbar__auth {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .topbar__cart {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
 .topbar__right {
   display: flex;
@@ -194,22 +209,80 @@
   cursor: pointer;
   text-decoration: underline;
 }
-@media (max-width: 780px) {
-  .topbar__right {
-    order: 3;
-    width: 100%;
-    min-height: 2.8rem;
+@media (max-width: 1199px) {
+  .topbar__inner {
     flex-wrap: wrap;
   }
-  .topbar__search {
-    flex: 1 1 100%;
-    order: 3;
+
+  .topbar__right {
+    flex: 1 1 680px;
+    min-width: 0;
+    justify-content: flex-end;
   }
+
+  .topbar__auth {
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .topbar__user {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (min-width: 781px) and (max-width: 1199px) {
+  .topbar__right {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .topbar__search {
+    flex: 1 1 9rem;
+    max-width: 14rem;
+  }
+
   .topbar__search input {
     width: 100%;
   }
+}
+
+@media (max-width: 780px) {
+  .topbar__inner {
+    flex-wrap: wrap;
+  }
+
+  .topbar__right {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 2.8rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .topbar__search {
+    grid-column: 1 / -1;
+    flex: 1 1 100%;
+    order: 0;
+  }
+
+  .topbar__search input {
+    width: 100%;
+  }
+
+  .topbar__auth {
+    min-width: 0;
+    width: auto;
+    justify-content: flex-start;
+  }
+
   .topbar__cart {
-    margin-left: auto;
+    justify-self: end;
+    margin-left: 0;
   }
 }
 .install-btn {
@@ -247,3 +320,137 @@
   box-shadow: 3px 3px 0 #c98a2c;
 }
 .notify-btn:hover { background: #6a5f52; }
+
+/* Compact, single-row top bar at every breakpoint. */
+html .topbar__inner {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+html .topbar__brand {
+  flex: 0 0 auto;
+}
+
+html .topbar__right {
+  order: 0;
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  grid-template-columns: none;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html .topbar__right::-webkit-scrollbar {
+  display: none;
+}
+
+html .topbar__search {
+  grid-column: auto;
+  flex: 0 1 11rem;
+  min-width: 6.5rem;
+  width: auto;
+}
+
+html .topbar__search input {
+  width: 100%;
+  min-width: 0;
+}
+
+html .topbar__auth {
+  order: 0;
+  width: auto;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+html .topbar__user {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html .topbar__cart {
+  flex: 0 0 auto;
+  margin-left: 0;
+}
+
+@media (max-width: 1199px) {
+  html .topbar__user {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  html .topbar {
+    min-height: 64px;
+  }
+
+  html .topbar__inner {
+    gap: var(--space-1);
+  }
+
+  html .topbar__brand {
+    font-size: var(--step-1);
+  }
+
+  html .topbar__right {
+    flex: 1 1 0;
+    gap: var(--space-1);
+  }
+
+  html .topbar__search {
+    flex-basis: 7.5rem;
+    min-width: 5.5rem;
+  }
+
+  html .topbar__search button {
+    padding-inline: 0.5rem;
+  }
+
+  html .topbar__auth {
+    gap: var(--space-1);
+  }
+
+  html .topbar__nav-link {
+    white-space: nowrap;
+    font-size: var(--step--1);
+  }
+}
+
+@media (max-width: 480px) {
+  html .topbar__brand > span:last-child {
+    display: none;
+  }
+
+  html .topbar__brand-mark {
+    font-size: 1.35em;
+  }
+
+  html .topbar__search {
+    flex-basis: 5.25rem;
+    min-width: 4.25rem;
+  }
+
+  html .topbar__search input {
+    padding-inline: 0.35rem;
+  }
+
+  html .topbar__search button {
+    display: none;
+  }
+
+  html .topbar__cart {
+    padding-inline: 0.45rem;
+  }
+
+  html .topbar__cart > span:not(.topbar__cart-count) {
+    display: none;
+  }
+}

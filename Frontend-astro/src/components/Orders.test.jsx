@@ -125,6 +125,40 @@ describe('Orders', () => {
     })
   })
 
+  it('rejects an RFC with an invalid verification digit before requesting the CFDI', async () => {
+    const order = {
+      id: '12345678-abcd',
+      createdAt: '2026-04-04T12:00:00Z',
+      status: { value: 'Confirmed' },
+      items: [],
+      address: {
+        street: '1 Main St',
+        city: 'Guadalajara',
+        state: 'Jalisco',
+        zipCode: '44100',
+        country: 'México',
+      },
+      total: 116,
+      currency: 'MXN',
+    }
+    getOrders.mockResolvedValue([order])
+    useAuth.getState().setUser({ token: 'session-token' })
+    render(<Orders />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Solicitar CFDI' }))
+    fireEvent.change(screen.getByLabelText('RFC'), { target: { value: 'GODE561231GR9' } })
+    fireEvent.change(screen.getByLabelText('Razón social (como aparece en el SAT)'), { target: { value: 'Cliente de prueba' } })
+    fireEvent.change(screen.getByLabelText('Régimen fiscal'), { target: { value: '616' } })
+    fireEvent.change(screen.getByLabelText('Código postal fiscal'), { target: { value: '44100' } })
+    fireEvent.change(screen.getByLabelText('Uso del CFDI'), { target: { value: 'G03' } })
+    fireEvent.change(screen.getByLabelText('Forma de pago registrada'), { target: { value: '03' } })
+    fireEvent.change(screen.getByLabelText('Correo para recibir la factura'), { target: { value: 'cliente@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar solicitud' }))
+
+    expect(await screen.findByText('El RFC no es válido. Verifica el formato, la fecha y el dígito verificador.')).toBeInTheDocument()
+    expect(requestCfdi).not.toHaveBeenCalled()
+  })
+
   it('loads additional order pages on demand', async () => {
     const makeOrder = (index) => ({
       id: `order-${index}`,

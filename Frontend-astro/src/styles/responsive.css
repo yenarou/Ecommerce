@@ -33,6 +33,7 @@ html .saved-address__remove { min-width: 44px; }
 html .checkout-form__field input,
 html .checkout-form__field select,
 html .auth-form__field input,
+html .account-field input,
 html .product-detail__field textarea,
 html .quantity-picker input {
   font-size: max(16px, 1rem);
@@ -42,25 +43,40 @@ html .quantity-picker input {
 html .topbar { padding-top: env(safe-area-inset-top); }
 
 html .topbar__inner {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-2);
 }
 
 html .topbar__brand { font-size: var(--step-1); }
 
 html .topbar__right {
-  order: 3;
-  width: 100%;
-  min-height: 0;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  order: 0;
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  grid-template-columns: none;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
   gap: var(--space-2);
+  overflow-x: auto;
+}
+
+html .topbar__search {
+  grid-column: auto;
+  flex: 0 1 11rem;
+  width: auto;
+  min-width: 6.5rem;
 }
 
 html .topbar__auth {
-  order: 3;
-  width: 100%;
-  gap: 0 var(--space-3);
+  order: 0;
+  width: auto;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
   font-size: var(--step--1);
 }
 
@@ -182,7 +198,7 @@ html .footer__legal {
 
 @media (min-width: 1200px) {
   html .topbar__inner { flex-wrap: nowrap; }
-  html .topbar__right { order: 0; width: auto; flex-wrap: nowrap; gap: var(--space-4); }
+  html .topbar__right { order: 0; width: auto; display: flex; flex-wrap: nowrap; gap: var(--space-4); }
   html .topbar__auth { order: 0; width: auto; gap: var(--space-3); }
 
   html .home__layout { grid-template-columns: 240px minmax(0, 1fr); }
@@ -199,5 +215,39 @@ html .footer__legal {
   html .install-btn {
     position: static;
     margin: var(--space-2) 0 0 max(var(--space-3), env(safe-area-inset-left));
+  }
+}
+
+@media (min-width: 781px) and (max-width: 1199px) {
+  html .topbar__inner {
+    flex-wrap: nowrap;
+  }
+
+  html .topbar__right {
+    order: 0;
+    width: auto;
+    flex: 1 1 auto;
+    display: flex;
+    grid-template-columns: none;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  html .topbar__search {
+    grid-column: auto;
+    flex: 0 1 9rem;
+    width: auto;
+    max-width: 14rem;
+  }
+
+  html .topbar__auth {
+    order: 0;
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  html .topbar__user {
+    display: none;
   }
 }

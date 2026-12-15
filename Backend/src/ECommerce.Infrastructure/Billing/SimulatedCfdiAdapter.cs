@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using ECommerce.Application.DTOs;
 using ECommerce.Application.Interfaces;
 using Microsoft.Extensions.Options;
@@ -14,24 +16,42 @@ public sealed class SimulatedCfdiAdapter(IOptions<CfdiOptions> options) : ICfdiA
 
         // The simulation treats the storefront's consumer prices as IVA-inclusive.
         // This is an assumption for previews only; real tax treatment must be configured with an accountant.
-        var total = decimal.Round(request.Total, 2, MidpointRounding.AwayFromZero);
-        var subtotal = decimal.Round(total / (1 + ivaRate), 2, MidpointRounding.AwayFromZero);
-        var tax = decimal.Round(total - subtotal, 2, MidpointRounding.AwayFromZero);
+        var (subtotal, tax, total, lines) = SimulatedCfdiXmlBuilder.Calculate(request, ivaRate);
+        var issuedAt = DateTime.UtcNow;
+        var folio = $"SIM-{request.OrderId.ToString("N")[..12].ToUpperInvariant()}";
+        var uuid = CreateSimulatedUuid(request.OrderId);
+        var xml = SimulatedCfdiXmlBuilder.Build(
+            request,
+            ivaRate,
+            folio,
+            uuid,
+            issuedAt,
+            subtotal,
+            tax,
+            total,
+            lines);
 
         var result = new CfdiIssueResult(
             "Simulation",
             "SimulationOnly",
             true,
-            $"SIM-{request.OrderId.ToString("N")[..12].ToUpperInvariant()}",
-            null,
-            null,
+            folio,
+            uuid.ToString(),
+            issuedAt,
             subtotal,
             tax,
             total,
+            xml,
             null,
-            null,
-            $"CFDI 4.0 preview only. Estimated IVA rate: {ivaRate:P0}; prices assumed IVA-inclusive. Not stamped by a PAC or SAT and not valid for tax purposes.");
+            "CFDI 4.0 de simulación con XML y representación PDF de ejemplo. No fue timbrado ante el SAT y no tiene validez fiscal.");
 
         return Task.FromResult(result);
+    }
+
+    private static Guid CreateSimulatedUuid(Guid orderId)
+    {
+        // Deterministic so retries of the same order keep the same simulated UUID.
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{orderId:N}:cfdi-simulation"));
+        return new Guid(hash.AsSpan(0, 16));
     }
 }

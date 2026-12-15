@@ -52,10 +52,12 @@ public class RequestCfdiUseCaseTests
         _adapter.Verify(adapter => adapter.IssueAsync(It.IsAny<CfdiIssueRequest>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact]
-    public async Task Execute_WhenRfcIsInvalid_RejectsRequestBeforeCallingAdapter()
+    [Theory]
+    [InlineData("INVALID")]
+    [InlineData("GODE561231GR9")]
+    public async Task Execute_WhenRfcIsInvalid_RejectsRequestBeforeCallingAdapter(string rfc)
     {
-        var request = CreateRequest(Guid.NewGuid()) with { Rfc = "INVALID" };
+        var request = CreateRequest(Guid.NewGuid()) with { Rfc = rfc };
 
         await Assert.ThrowsAsync<ArgumentException>(() => CreateUseCase().Execute(request));
 

@@ -13,8 +13,7 @@ public class RequestCfdiUseCase(
     IOrderRepository orderRepository,
     ICfdiAdapter cfdiAdapter)
 {
-    private static readonly Regex RfcPattern = new("^[A-Z&Ñ]{3,4}\\d{6}[A-Z0-9]{3}$", RegexOptions.Compiled);
-    private static readonly Regex PostalCodePattern = new("^\\d{5}$", RegexOptions.Compiled);
+    private static readonly Regex PostalCodePattern = new("^[0-9]{5}$", RegexOptions.Compiled);
     private static readonly Regex CfdiUsePattern = new("^[A-Z]\\d{2}$", RegexOptions.Compiled);
     private static readonly HashSet<string> TaxRegimes =
     [
@@ -67,7 +66,7 @@ public class RequestCfdiUseCase(
             order.Id.ToString("N"),
             order.Total.Currency,
             order.CreatedAt,
-            request.Rfc.Trim().ToUpperInvariant(),
+            Rfc.Create(request.Rfc).Value,
             request.LegalName.Trim().ToUpperInvariant(),
             request.TaxRegime.Trim(),
             request.PostalCode.Trim(),
@@ -102,8 +101,8 @@ public class RequestCfdiUseCase(
 
         if (request.OrderId == Guid.Empty)
             throw new ArgumentException("Order ID is required.", nameof(request.OrderId));
-        if (string.IsNullOrWhiteSpace(request.Rfc) || !RfcPattern.IsMatch(request.Rfc.Trim().ToUpperInvariant()))
-            throw new ArgumentException("RFC must have a valid Mexican RFC format.", nameof(request.Rfc));
+        if (!Rfc.IsValid(request.Rfc))
+            throw new ArgumentException("RFC must be a valid Mexican RFC.", nameof(request.Rfc));
         if (string.IsNullOrWhiteSpace(request.LegalName) || request.LegalName.Trim().Length > 254)
             throw new ArgumentException("Tax name is required and must be 254 characters or fewer.", nameof(request.LegalName));
         if (string.IsNullOrWhiteSpace(request.TaxRegime) || !TaxRegimes.Contains(request.TaxRegime.Trim()))

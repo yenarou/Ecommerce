@@ -67,6 +67,38 @@ public class ValueObjectTests
         Assert.Throws<InvalidEmailException>(() => Email.Create("not-an-email"));
     }
 
+    [Theory]
+    [InlineData("GODE561231GR8")]
+    [InlineData("ABC010101AB1")]
+    [InlineData("XAXX010101000")]
+    [InlineData("XEXX010101000")]
+    public void RfcIsValid_AcceptsValidRfcs(string value)
+    {
+        Assert.True(Rfc.IsValid(value));
+        Assert.Equal(value, Rfc.Create(value).Value);
+    }
+
+    [Fact]
+    public void RfcCreate_NormalizesValue()
+    {
+        var rfc = Rfc.Create(" gode561231gr8 ");
+
+        Assert.Equal("GODE561231GR8", rfc.Value);
+        Assert.Equal("GODE561231GR8", rfc.ToString());
+    }
+
+    [Theory]
+    [InlineData("GODE561231GR9")]
+    [InlineData("GODE561331GR8")]
+    [InlineData("ABC010101AB2")]
+    [InlineData("INVALID")]
+    [InlineData("XAXX01010100")]
+    public void RfcIsValid_RejectsInvalidRfcs(string value)
+    {
+        Assert.False(Rfc.IsValid(value));
+        Assert.Throws<InvalidRfcException>(() => Rfc.Create(value));
+    }
+
     [Fact]
     public void MoneyCreate_NormalizesCurrencyAndSupportsArithmetic()
     {

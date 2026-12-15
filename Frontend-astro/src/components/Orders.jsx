@@ -4,6 +4,8 @@ import { getOrders, ORDER_HISTORY_PAGE_SIZE, requestCfdi } from '../api/orders'
 import { useAuth } from '../stores/auth'
 import { useTranslations, traducirProducto } from '../i18n/ui.js'
 import { downloadOrderInvoice, openOrderInvoice } from '../lib/invoice'
+import { downloadCfdiPdf } from '../lib/cfdiDocument'
+import { isValidRfc } from '../lib/rfc'
 import '../styles/Orders.css'
 
 function getStatusValue(status) {
@@ -139,12 +141,18 @@ export default function Orders({ locale = 'es' }) {
 
   async function submitCfdi(event, order) {
     event.preventDefault()
-    setSubmittingCfdi(true)
     setCfdiErrors((current) => ({ ...current, [order.id]: '' }))
+
+    if (!isValidRfc(cfdiForm.rfc)) {
+      setCfdiErrors((current) => ({ ...current, [order.id]: t('cfdi.invalidRfc') }))
+      return
+    }
+
+    setSubmittingCfdi(true)
 
     try {
       const result = await requestCfdi({ orderId: order.id, ...cfdiForm })
-      setCfdiResults((current) => ({ ...current, [order.id]: result }))
+      setCfdiResults((current) => ({ ...current, [order.id]: { ...result, request: { ...cfdiForm } } }))
       setActiveCfdiOrderId(null)
     } catch (requestError) {
       setCfdiErrors((current) => ({ ...current, [order.id]: requestError.message || t('ord.facturaError') }))
@@ -279,7 +287,10 @@ export default function Orders({ locale = 'es' }) {
                         <p><strong>{t('cfdi.folio')}:</strong> {cfdiResults[order.id].folio}</p>
                       )}
                       {cfdiResults[order.id].uuid && (
-                        <p><strong>{t('cfdi.uuid')}:</strong> {cfdiResults[order.id].uuid}</p>
+                        <p>
+                          <strong>{t(cfdiResults[order.id].isSimulation ? 'cfdi.simulatedUuid' : 'cfdi.uuid')}:</strong>{' '}
+                          {cfdiResults[order.id].uuid}
+                        </p>
                       )}
                       <dl className="cfdi-result__totals">
                         <div><dt>{t(cfdiResults[order.id].isSimulation ? 'cfdi.estimatedSubtotal' : 'cfdi.subtotal')}</dt><dd>${Number(cfdiResults[order.id].subtotal).toFixed(2)} MXN</dd></div>
@@ -288,6 +299,19 @@ export default function Orders({ locale = 'es' }) {
                       </dl>
                       {cfdiResults[order.id].isSimulation && (
                         <p className="cfdi-warning" role="note">{t('cfdi.warning')}</p>
+                      )}
+                      {cfdiResults[order.id].isSimulation && (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => downloadCfdiPdf(cfdiResults[order.id], {
+                            order,
+                            form: cfdiResults[order.id].request ?? cfdiForm,
+                            locale,
+                          })}
+                        >
+                          {t('cfdi.downloadPdf')}
+                        </button>
                       )}
                       {cfdiResults[order.id].xml && (
                         <button type="button" className="btn" onClick={() => downloadCfdiXml(cfdiResults[order.id], order.id)}>
