@@ -273,7 +273,7 @@ export default function Orders({ locale = 'es' }) {
 
                   {cfdiResults[order.id] && (
                     <section className="cfdi-result" aria-live="polite">
-                      <h3>{t('cfdi.success')}</h3>
+                      <h3>{t(cfdiResults[order.id].isSimulation ? 'cfdi.successPreview' : 'cfdi.successIssued')}</h3>
                       {!cfdiResults[order.id].isSimulation && <p>{cfdiResults[order.id].message}</p>}
                       {cfdiResults[order.id].folio && (
                         <p><strong>{t('cfdi.folio')}:</strong> {cfdiResults[order.id].folio}</p>
