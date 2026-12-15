@@ -26,6 +26,7 @@ vi.mock('@mercadopago/sdk-react', () => ({
   ),
 }))
 
+import { initMercadoPago } from '@mercadopago/sdk-react'
 import { updateCart } from '../api/cart'
 import { createOrder, payOrder } from '../api/orders'
 import Checkout from './Checkout'
@@ -63,6 +64,7 @@ beforeEach(() => {
   useAuth.getState().logout()
   useCartStore.setState({ items: [], loadError: null })
   vi.clearAllMocks()
+  vi.stubEnv('PUBLIC_MP_PUBLIC_KEY', 'APP_USR-test-key')
   vi.stubGlobal('alert', vi.fn())
   updateCart.mockResolvedValue(undefined)
   createOrder.mockResolvedValue({ createOrder: { id: 'order-1', total: '43.50' } })
@@ -72,6 +74,7 @@ afterEach(() => {
   cleanup()
   window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
 })
 
 function renderCheckout({ user = { id: 'user-1', token: 'token' }, items = [cartItem] } = {}) {
@@ -134,6 +137,7 @@ describe('Checkout', () => {
     await user.click(screen.getByRole('button', { name: /Confirmar pedido/ }))
 
     const payment = await screen.findByTestId('card-payment')
+    expect(initMercadoPago).toHaveBeenCalledWith('APP_USR-test-key', { locale: 'es-MX' })
     expect(updateCart).toHaveBeenCalledWith([cartItem])
     expect(createOrder).toHaveBeenCalledWith(address)
     expect(payment).toHaveAttribute('data-amount', '43.5')
