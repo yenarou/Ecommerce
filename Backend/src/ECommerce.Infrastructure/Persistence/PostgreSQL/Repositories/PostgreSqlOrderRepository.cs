@@ -41,12 +41,16 @@ public class PostgreSqlOrderRepository(
         return orders;
     }
     
-    public async Task<ICollection<Order>> GetByUserId(Guid userId)
+    public async Task<ICollection<Order>> GetByUserId(Guid userId, int skip, int take)
     {
         var orders = await context.Orders
             .Include(order => order.Items)
             .ThenInclude(item => item.Customization)
             .Where(order => order.UserId == userId)
+            .OrderByDescending(order => order.CreatedAt)
+            .ThenByDescending(order => order.Id)
+            .Skip(skip)
+            .Take(take)
             .ToListAsync();
 
         foreach (var order in orders)

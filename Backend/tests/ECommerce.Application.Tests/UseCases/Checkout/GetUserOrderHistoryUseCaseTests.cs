@@ -43,7 +43,7 @@ public class GetUserOrderHistoryUseCaseTests
             .ReturnsAsync(user);
 
         _orderRepositoryMock
-            .Setup(x => x.GetByUserId(user.Id))
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
             .ReturnsAsync(orders);
 
         // Act
@@ -75,7 +75,7 @@ public class GetUserOrderHistoryUseCaseTests
             .Setup(x => x.GetUserAsync())
             .ReturnsAsync(user);
         _orderRepositoryMock
-            .Setup(x => x.GetByUserId(user.Id))
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
             .ReturnsAsync([order]);
         _productRepositoryMock
             .Setup(x => x.GetById(product.Id))
@@ -101,7 +101,7 @@ public class GetUserOrderHistoryUseCaseTests
             .ReturnsAsync(user);
 
         _orderRepositoryMock
-            .Setup(x => x.GetByUserId(user.Id))
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
             .ReturnsAsync(orders);
 
         // Act
@@ -109,7 +109,7 @@ public class GetUserOrderHistoryUseCaseTests
 
         // Assert
         _orderRepositoryMock.Verify(
-            x => x.GetByUserId(user.Id),
+            x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize),
             Times.Once
         );
     }
@@ -125,7 +125,7 @@ public class GetUserOrderHistoryUseCaseTests
             .ReturnsAsync(user);
 
         _orderRepositoryMock
-            .Setup(x => x.GetByUserId(user.Id))
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
             .ReturnsAsync([]);
 
         // Act
@@ -149,7 +149,7 @@ public class GetUserOrderHistoryUseCaseTests
             .ReturnsAsync(user);
 
         _orderRepositoryMock
-            .Setup(x => x.GetByUserId(user.Id))
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
             .ReturnsAsync([]);
 
         // Act
@@ -158,6 +158,42 @@ public class GetUserOrderHistoryUseCaseTests
         // Assert
         Assert.NotNull(result);
         Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task Execute_ShouldPassPaginationToRepository()
+    {
+        var user = CreateUser();
+
+        _currentUserMock
+            .Setup(x => x.GetUserAsync())
+            .ReturnsAsync(user);
+        _orderRepositoryMock
+            .Setup(x => x.GetByUserId(user.Id, 20, 5))
+            .ReturnsAsync([]);
+
+        await _useCase.Execute(20, 5);
+
+        _orderRepositoryMock.Verify(x => x.GetByUserId(user.Id, 20, 5), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(-1, 5)]
+    [InlineData(0, 0)]
+    [InlineData(0, 11)]
+    public async Task Execute_WhenPaginationIsOutOfRange_ShouldThrow(
+        int skip,
+        int take)
+    {
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+            () => _useCase.Execute(skip, take));
+
+        _orderRepositoryMock.Verify(
+            x => x.GetByUserId(
+                It.IsAny<Guid>(),
+                It.IsAny<int>(),
+                It.IsAny<int>()),
+            Times.Never);
     }
 
     private static User CreateUser()

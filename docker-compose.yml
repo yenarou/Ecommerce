@@ -27,7 +27,7 @@ services:
       SendGrid__ApiKey: ${SENDGRID_API_KEY:-}
       SendGrid__FromEmail: ${SENDGRID_FROM_EMAIL:-}
       SendGrid__FromName: ${SENDGRID_FROM_NAME:-Hilo y Alma}
-      SendGrid__FrontendBaseUrl: ${FRONTEND_BASE_URL:-http://localhost:15174}
+      SendGrid__FrontendBaseUrl: ${FRONTEND_BASE_URL:-}
 
       MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN}
 

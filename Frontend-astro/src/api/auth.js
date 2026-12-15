@@ -8,6 +8,7 @@ function mockAuth(username) {
     token: 'token-de-prueba',
     userId: '11111111-1111-1111-1111-111111111111', 
     username,
+    emailVerified: true,
   }
 }
 
@@ -93,7 +94,7 @@ export async function getGoogleUrl() {
 }
 
 export async function getMe(token) {
-  if (USE_MOCK) return { username: 'mock' }
+  if (USE_MOCK) return { username: 'mock', emailVerified: true }
   const res = await fetch('/api/auth/me', {
     headers: { Authorization: `Bearer ${token}` },
   })

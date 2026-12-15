@@ -148,6 +148,7 @@ public class AuthUseCaseTests
             Email.Create("admin@example.com"),
             "stored-hash",
             UserRole.Admin);
+        admin.MarkEmailVerified();
         users.Setup(repository => repository.GetByEmail(admin.Email.Value)).ReturnsAsync(admin);
         hasher.Setup(service => service.Verify("password123", "stored-hash")).Returns(true);
         tokens.Setup(service => service.Generate(admin)).Returns("admin-jwt");
@@ -157,6 +158,27 @@ public class AuthUseCaseTests
 
         Assert.Equal("admin-jwt", response.Token);
         Assert.Equal(UserRole.Admin.ToString(), response.rol);
+    }
+
+    [Fact]
+    public async Task LoginAdmin_RejectsUnverifiedAdminAccount()
+    {
+        var users = new Mock<IUserRepository>();
+        var hasher = new Mock<IPasswordHasher>();
+        var admin = User.CreateLocalUser(
+            "Admin",
+            Email.Create("admin@example.com"),
+            "stored-hash",
+            UserRole.Admin);
+        users.Setup(repository => repository.GetByEmail(admin.Email.Value)).ReturnsAsync(admin);
+        hasher.Setup(service => service.Verify("password123", "stored-hash")).Returns(true);
+        var useCase = new LoginAdminUseCase(
+            hasher.Object,
+            Mock.Of<ITokenService>(),
+            users.Object);
+
+        await Assert.ThrowsAsync<EmailNotVerifiedException>(() =>
+            useCase.Execute(admin.Email.Value, "password123"));
     }
 
     [Fact]

@@ -18,6 +18,12 @@ public class MeController(IUserRepository userRepository) : ControllerBase
         var user = await userRepository.GetById(userId);
         if (user is null) return Unauthorized();
 
-        return Ok(new { userId = user.Id, username = user.Name, email = user.Email.Value });
+        return Ok(new
+        {
+            userId = user.Id,
+            username = user.Name,
+            email = user.Email.Value,
+            emailVerified = user.EmailVerified
+        });
     }
 }

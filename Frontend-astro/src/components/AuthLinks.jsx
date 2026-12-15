@@ -28,7 +28,7 @@ export default function AuthLinks({ locale = 'es' }) {
         if (me) setUser({ ...user, ...me })
       })
       .catch(() => {})
-  }, [])
+  }, [user?.token])
 
   if (!user) {
     return (

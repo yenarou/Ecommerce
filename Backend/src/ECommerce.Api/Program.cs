@@ -150,7 +150,30 @@ builder.Services.Configure<PayPalOptions>(builder.Configuration.GetSection("PayP
 builder.Services.AddHttpClient<IPayPalGateway, PayPalGateway>();
 builder.Services.AddScoped<CreatePayPalOrderUseCase>();
 builder.Services.AddScoped<CapturePayPalOrderUseCase>();
-builder.Services.Configure<SendGridOptions>(builder.Configuration.GetSection("SendGrid"));
+builder.Services.Configure<SendGridOptions>(options =>
+{
+    builder.Configuration.GetSection("SendGrid").Bind(options);
+
+    // El enlace de verificación debe apuntar al frontend del entorno actual.
+    // Prioridad: SendGrid__FrontendBaseUrl / FRONTEND_BASE_URL, luego SITE_URL
+    // y, por último, el primer origen permitido por CORS.
+    var configuredFrontend = builder.Configuration["SendGrid:FrontendBaseUrl"]
+        ?? builder.Configuration["FRONTEND_BASE_URL"];
+
+    if (!string.IsNullOrWhiteSpace(configuredFrontend))
+    {
+        options.FrontendBaseUrl = configuredFrontend;
+    }
+    else
+    {
+        var corsOrigin = builder.Configuration["Cors:AllowedOrigins"]?
+            .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .FirstOrDefault();
+
+        options.FrontendBaseUrl = builder.Configuration["SITE_URL"]
+            ?? (!string.IsNullOrWhiteSpace(corsOrigin) ? corsOrigin : options.FrontendBaseUrl);
+    }
+});
 builder.Services.AddHttpClient<IOrderEmailSender, SendGridOrderEmailSender>(c => c.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddHttpClient<IAccountEmailSender, SendGridAccountEmailSender>(c => c.Timeout = TimeSpan.FromSeconds(10));
 

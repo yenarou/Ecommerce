@@ -2,6 +2,7 @@
 import '../styles/tokens.css'
 import '../styles/responsive.css'
 import TopBar from '../components/TopBar.astro'
+import VerificationBanner from '../components/VerificationBanner.jsx'
 import Footer from '../components/Footer.astro'
 import CartBootstrap from '../components/CartBootstrap.jsx'
 import { idiomas, useTranslations, quitarPrefijo, rutaLocal } from '../i18n/ui.js'
@@ -54,6 +55,7 @@ const alternas = Object.keys(idiomas).map((codigo) => ({
   <body>
     <CartBootstrap client:only="react" />
     <TopBar />
+    <VerificationBanner client:only="react" locale={locale} />
     <slot />
     <Footer />
     <script is:inline src="/registerSW.js"></script>
