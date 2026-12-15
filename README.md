@@ -16,6 +16,24 @@ Crea un archivo `.env` en la rama principal con:
 
 Si cambias las claves, reconstruye: `docker compose up -d --build`.
 
+## Deploy automático en Fly.io
+
+Al hacer push o merge a `main`, los cambios en `Backend/` o `Frontend-astro/` ejecutan CI y, si las pruebas y el build pasan, despliegan únicamente la app modificada. Los cambios en otras rutas no publican las apps.
+
+Configura estos secretos en **GitHub → Settings → Secrets and variables → Actions**:
+
+- `FLY_API_TOKEN_API`: token de deploy de `hilo-y-alma-api`.
+- `FLY_API_TOKEN_FRONTEND`: token de deploy de `hilo-y-alma`.
+
+Genera un token independiente para cada app desde una terminal donde `flyctl` tenga sesión iniciada:
+
+```bash
+flyctl tokens create deploy --app hilo-y-alma-api --expiry 8760h
+flyctl tokens create deploy --app hilo-y-alma --expiry 8760h
+```
+
+Copia cada valor completo (incluido el prefijo `FlyV1 `) en el secreto correspondiente. No guardes los tokens en el repositorio ni los compartas; renuévalos al expirar.
+
 En producción, configura en el servicio del backend `Cors__AllowedOrigins` con el origen exacto del frontend (incluye `https://`, sin ruta ni `/` final). Para permitir más de uno, sepáralos por comas. Por ejemplo: `https://tu-tienda.example`.
 
 En Railway, configura además `ApiBaseUrl=https://<dominio-backend>` en el backend y `PUBLIC_API_URL=https://<dominio-backend>/graphql` en el frontend. El primero debe ser el origen público de la API, sin `/graphql`; el segundo es una variable de build del frontend. Si montas un volumen persistente para las imágenes subidas, usa `/app/wwwroot/images`.
