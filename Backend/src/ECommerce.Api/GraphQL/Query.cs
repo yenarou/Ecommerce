@@ -39,12 +39,18 @@ public class Query
         [Service] GetPublishedProductsCase useCase,
         int page = 1,
         int pageSize = 12,
-        string? categorySlug = null)
+        string? categorySlug = null,
+        string? search = null,
+        decimal? minPrice = null,
+        decimal? maxPrice = null)
     {
         return await useCase.Execute(
             page,
             pageSize,
-            categorySlug);
+            categorySlug,
+            search,
+            minPrice,
+            maxPrice);
     }
 
     public async Task<ProductResponse?> Product(

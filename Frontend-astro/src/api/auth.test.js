@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getGoogleUrl, getMe, login, register } from './auth'
+import { getGoogleUrl, getMe, login, register, resendVerification, verifyEmail } from './auth'
 
 const response = (status, body = {}) => ({
   ok: status >= 200 && status < 300,
@@ -66,5 +66,40 @@ describe('authentication API', () => {
     await expect(login('person@example.com', 'secret'))
       .rejects.toThrow('No se pudo conectar con el servidor')
     expect(console.error).toHaveBeenCalledWith('Error de red o CORS:', expect.any(TypeError))
+  })
+
+  it('reports unverified accounts with a dedicated error that keeps the email', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      response(403, { detail: 'Debes verificar tu correo antes de iniciar sesión.' }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(login('person@example.com', 'secret')).rejects.toMatchObject({
+      name: 'EmailNotVerifiedError',
+      code: 'email_not_verified',
+      email: 'person@example.com',
+      message: 'Debes verificar tu correo antes de iniciar sesión.',
+    })
+  })
+
+  it('posts verification and resend requests to the local auth endpoints', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(response(200, { message: 'ok' }))
+      .mockResolvedValueOnce(response(200, { message: 'sent' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(verifyEmail('token-123')).resolves.toEqual({ message: 'ok' })
+    await expect(resendVerification('person@example.com')).resolves.toEqual({ message: 'sent' })
+
+    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/auth/verify-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'token-123' }),
+    })
+    expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/auth/resend-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'person@example.com' }),
+    })
   })
 })

@@ -1,0 +1,253 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Componentes UML" id="componentes-uml">
+    <mxGraphModel adaptiveColors="auto" dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2020" pageHeight="1490" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Diagrama de Componentes UML 2.x — Sistema E-Commerce «Hilo y Alma»" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontSize=20;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="18" width="1000" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="Arquitectura de referencia trazada desde el código fuente · ASP.NET Core 10 + Astro" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontSize=10;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="56" width="1000" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="&lt;b>Notación UML 2.x&lt;/b>&lt;br>&lt;br>&lt;b>Componente:&lt;/b> caja con el icono UML&lt;br>de componente y el estereotipo&lt;br>«component».&lt;br>&lt;br>&lt;b>Interfaz proporcionada:&lt;/b> círculo&lt;br>(lollipop).&lt;br>&lt;b>Interfaz requerida:&lt;/b> semicírculo&lt;br>(socket).&lt;br>&lt;b>Ensamblaje:&lt;/b> socket y lollipop&lt;br>unidos por una línea continua.&lt;br>&lt;b>Dependencia:&lt;/b> línea discontinua con&lt;br>flecha abierta hacia el proveedor.&lt;br>&lt;b>Nota:&lt;/b> restricción o validación." style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=9;spacingLeft=7;spacingRight=7;spacingTop=5;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="96" width="300" height="258" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-ui" value="Capa de presentación — Frontend-astro" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="420" y="80" width="600" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-api" value="Capa de API — ECommerce.Api · ASP.NET Core 10" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="400" y="280" width="640" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-app" value="Capa de aplicación — ECommerce.Application" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="360" y="550" width="700" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-dom" value="Capa de dominio — ECommerce.Domain" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="550" width="330" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-infra" value="Infraestructura" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="160" y="790" width="1800" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-ext" value="Sistemas externos" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="160" y="1030" width="1800" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="pkg-pending" value="Servicios externos previstos — integración pendiente de validación" style="shape=package;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=12;fontStyle=1;spacingLeft=8;spacingTop=2;fillColor=none;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="160" y="1220" width="1800" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="cmp-frontend" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Aplicación Web — Frontend Astro&lt;/b>&lt;br>Tienda y panel de administración · Astro 7 · React 19 · TypeScript" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="450" y="118" width="540" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="cmp-rest" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>API REST&lt;/b>&lt;br>Controladores: autenticación · Google · usuario&lt;br>Webhook de pagos · /api/v1/*" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="430" y="326" width="280" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="cmp-graphql" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>API GraphQL&lt;/b>&lt;br>HotChocolate · Query · Mutation · Subscription&lt;br>/graphql · /graphql/schema · WebSocket" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="740" y="326" width="280" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="cmp-app" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Servicios de Aplicación&lt;/b>&lt;br>Casos de uso: autenticación · catálogo · checkout · administración&lt;br>DTOs · contratos y puertos de salida" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="390" y="590" width="640" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="cmp-domain" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Modelo de Dominio&lt;/b>&lt;br>Entidades · objetos de valor&lt;br>Reglas de negocio · puertos de repositorio" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="590" width="290" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra-pg" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Persistencia PostgreSQL&lt;/b>&lt;br>EF Core · Npgsql&lt;br>ICartRepository · IOrderRepository&lt;br>IUserRepository · IStockMovementRepository" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="200" y="835" width="260" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra-mongo" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Persistencia MongoDB&lt;/b>&lt;br>MongoDB.Driver&lt;br>IProductRepository · ICategoryRepository" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="490" y="835" width="260" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra-auth" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Autenticación&lt;/b>&lt;br>JWT · PasswordHasher · CurrentUser&lt;br>Google OAuth (adaptador)" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="780" y="835" width="260" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra-pay" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Pagos&lt;/b>&lt;br>MercadoPagoGateway&lt;br>IPaymentGateway" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="835" width="260" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra-mail" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Notificaciones&lt;/b>&lt;br>SendGridOrderEmailSender&lt;br>IOrderEmailSender" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="835" width="260" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra-storage" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Almacenamiento&lt;/b>&lt;br>LocalImageStorage&lt;br>IImageStorage" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1650" y="835" width="260" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-pg" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>PostgreSQL 17&lt;/b>&lt;br>Base de datos relacional&lt;br>usuarios · pedidos · carrito · stock" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="200" y="1075" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-mongo" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>MongoDB 8.2&lt;/b>&lt;br>Base de datos documental&lt;br>catálogo · productos · categorías" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="490" y="1075" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-google" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Google Identity&lt;/b>&lt;br>OAuth 2.0 / OpenID Connect&lt;br>accounts.google.com" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="780" y="1075" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-mp" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Mercado Pago&lt;/b>&lt;br>API de pagos&lt;br>notificaciones webhook" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="1075" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-sendgrid" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>SendGrid&lt;/b>&lt;br>API de correo transaccional" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1360" y="1075" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext-fs" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Almacenamiento local&lt;/b>&lt;br>Sistema de archivos del servidor&lt;br>/app/wwwroot/images" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1650" y="1075" width="260" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="pend-firebase" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Firebase Authentication&lt;/b>&lt;br>autenticación y validación de identidad" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="200" y="1265" width="400" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="pend-s3" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>AWS S3&lt;/b>&lt;br>almacenamiento de imágenes y archivos" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="630" y="1265" width="400" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="pend-paypal" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>PayPal&lt;/b>&lt;br>procesamiento de pagos" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="1265" width="400" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="pend-push" value="&lt;b>«component»&lt;/b>&lt;br>&lt;b>Notificaciones Push&lt;/b>&lt;br>servicio de notificaciones" style="shape=component;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fontSize=10;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;spacingLeft=2;spacingRight=2;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="1265" width="400" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-pending" value="&lt;b>Validación requerida:&lt;/b> el código fuente actual no contiene adaptadores ni contratos para Firebase Authentication, AWS S3, PayPal ni notificaciones Push. La autenticación se resuelve con JWT y Google OAuth; las imágenes se guardan en el sistema de archivos local; los pagos se procesan con Mercado Pago. No se dibujan conectores hacia estos componentes para no representar relaciones inexistentes." style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=9;spacingLeft=7;spacingRight=7;spacingTop=5;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="200" y="1378" width="1690" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-scope" value="&lt;b>Alcance verificado en el código&lt;/b>&lt;br>Backend: ECommerce.Api · Application · Domain · Infrastructure.&lt;br>Frontend: Frontend-astro (tienda y /admin).&lt;br>Persistencia: PostgreSQL (EF Core/Npgsql) y MongoDB (Driver).&lt;br>Integraciones implementadas: Google OAuth, Mercado Pago, SendGrid." style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=9;spacingLeft=7;spacingRight=7;spacingTop=5;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="380" width="300" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-front-rest" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="608" y="208" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-front-gql" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="868" y="208" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-rest" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="608" y="302" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-gql" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="868" y="302" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-rest" value="«interface»&lt;br>REST API&lt;br>(HTTP/HTTPS)" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-front-rest" target="ball-rest" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-gql" value="«interface»&lt;br>GraphQL API&lt;br>(HTTP/HTTPS · WebSocket)" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-front-gql" target="ball-gql" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dep-api-rest" value="«usa»&lt;br>casos de uso" style="endArrow=open;endFill=0;endSize=10;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="cmp-rest" target="cmp-app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dep-api-gql" value="«usa»&lt;br>casos de uso" style="endArrow=open;endFill=0;endSize=10;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="cmp-graphql" target="cmp-app" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dep-app-dom" value="«usa»&lt;br>entidades y&lt;br>puertos" style="endArrow=open;endFill=0;endSize=10;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" source="cmp-app" target="cmp-domain" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-app-0" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="408" y="700" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-infra-0" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="811" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-app-0" value="«interface»&lt;br>ICartRepository · IOrderRepository&lt;br>IUserRepository · IStockMovementRepository" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-app-0" target="ball-infra-0" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-app-1" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="518" y="700" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-infra-1" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="608" y="811" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-app-1" value="«interface»&lt;br>IProductRepository&lt;br>ICategoryRepository" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-app-1" target="ball-infra-1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-app-2" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="628" y="700" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-infra-2" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="898" y="811" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-app-2" value="«interface»&lt;br>ITokenService · IPasswordHasher&lt;br>ICurrentUser · IGoogleAuthService" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-app-2" target="ball-infra-2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-app-3" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="738" y="700" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-infra-3" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1188" y="811" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-app-3" value="«interface»&lt;br>IPaymentGateway" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-app-3" target="ball-infra-3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-app-4" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="848" y="700" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-infra-4" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1478" y="811" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-app-4" value="«interface»&lt;br>IOrderEmailSender" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-app-4" target="ball-infra-4" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-app-5" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="958" y="700" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-infra-5" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1768" y="811" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-app-5" value="«interface»&lt;br>IImageStorage" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-app-5" target="ball-infra-5" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dep-infra-dom" value="«usa»&lt;br>puertos y entidades" style="endArrow=open;endFill=0;endSize=10;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#000000;strokeWidth=1;fontSize=9;fontColor=#000000;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1960" y="790" as="sourcePoint"/>
+            <mxPoint x="1440" y="645" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1960" y="645"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sock-infra-ext-0" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="950" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-ext-0" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="1051" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-ext-0" value="«interface»&lt;br>PostgreSQL" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-infra-ext-0" target="ball-ext-0" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-infra-ext-1" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="608" y="950" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-ext-1" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="608" y="1051" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-ext-1" value="«interface»&lt;br>MongoDB" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-infra-ext-1" target="ball-ext-1" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-infra-ext-2" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="898" y="950" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-ext-2" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="898" y="1051" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-ext-2" value="«interface»&lt;br>Google OAuth 2.0" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-infra-ext-2" target="ball-ext-2" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-infra-ext-3" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1188" y="950" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-ext-3" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1188" y="1051" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-ext-3" value="«interface»&lt;br>Mercado Pago API" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-infra-ext-3" target="ball-ext-3" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-infra-ext-4" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1478" y="950" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-ext-4" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1478" y="1051" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-ext-4" value="«interface»&lt;br>SendGrid API" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-infra-ext-4" target="ball-ext-4" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="sock-infra-ext-5" value="" style="shape=requires;size=10;inset=1;rotation=180;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1768" y="950" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="ball-ext-5" value="" style="shape=lollipop;size=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1768" y="1051" width="24" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="asm-ext-5" value="«interface»&lt;br>Sistema de archivos" style="endArrow=none;startArrow=none;html=1;strokeColor=#000000;strokeWidth=1;fontSize=8;fontColor=#000000;labelBackgroundColor=#FFFFFF;verticalAlign=middle;align=center;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" source="sock-infra-ext-5" target="ball-ext-5" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -135,6 +135,31 @@
 
 .order-card__footer {
   padding-top: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.order-card__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.order-card__total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--color-ink-soft);
+}
+
+.order-card__total strong {
+  color: var(--color-ink);
+  font-size: var(--step-1);
 }
 
 @media (max-width: 600px) {
@@ -158,6 +183,14 @@
 
   .order-item__details {
     grid-column: 2;
+    align-items: flex-start;
+  }
+
+  .order-card__footer {
+    align-items: flex-start;
+  }
+
+  .order-card__actions {
     align-items: flex-start;
   }
 }

@@ -15,7 +15,9 @@ public static class OrderMapper
             order.Status,
             order.Items
                 .Select(item => item.ToResponse())
-                .ToList()
+                .ToList(),
+            order.Total.Amount,
+            order.Total.Currency
         );
     }
     

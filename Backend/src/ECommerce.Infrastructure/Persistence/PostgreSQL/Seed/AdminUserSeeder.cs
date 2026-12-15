@@ -44,6 +44,7 @@ public class AdminUserSeeder(
             Email.Create(email),
             passwordHasher.Hash(password),
             UserRole.Admin);
+        user.MarkEmailVerified();
 
         await userRepository.Save(user);
     }

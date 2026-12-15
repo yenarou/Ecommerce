@@ -1,0 +1,110 @@
+<mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+
+    <mxCell id="client" value="&lt;div style=&quot;font-size:10px&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:13px&quot;&gt;&lt;b&gt;Dispositivo del cliente&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=44;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=12;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="30" y="80" width="280" height="308" as="geometry" />
+    </mxCell>
+
+    <mxCell id="browser" value="&lt;div style=&quot;font-size:9px&quot;&gt;«execution environment»&lt;/div&gt;&lt;div style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Navegador web&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=44;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;" vertex="1" parent="client">
+      <mxGeometry x="12" y="52" width="256" height="240" as="geometry" />
+    </mxCell>
+
+    <mxCell id="ui" value="&lt;div style=&quot;font-size:9px&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Interfaz de la tienda&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Astro&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="browser">
+      <mxGeometry x="12" y="87" width="232" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="app" value="&lt;div style=&quot;font-size:10px&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:13px&quot;&gt;&lt;b&gt;Servidor de aplicaciones&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=44;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=12;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="510" y="80" width="520" height="452" as="geometry" />
+    </mxCell>
+
+    <mxCell id="dockerApp" value="&lt;div style=&quot;font-size:9px&quot;&gt;«execution environment»&lt;/div&gt;&lt;div style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Docker&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=44;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;" vertex="1" parent="app">
+      <mxGeometry x="12" y="52" width="496" height="384" as="geometry" />
+    </mxCell>
+
+    <mxCell id="fe" value="&lt;div style=&quot;font-size:9px&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Frontend · Astro&lt;/b&gt; (sitio estático)&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="dockerApp">
+      <mxGeometry x="16" y="52" width="464" height="68" as="geometry" />
+    </mxCell>
+
+    <mxCell id="be" value="&lt;span style=&quot;font-size:9px&quot;&gt;«artifact»&lt;/span&gt; &lt;b&gt;Backend · ASP.NET Core 10&lt;/b&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=32;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="dockerApp">
+      <mxGeometry x="16" y="132" width="464" height="236" as="geometry" />
+    </mxCell>
+
+    <mxCell id="api" value="&lt;b&gt;API REST&lt;/b&gt;" style="shape=component;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="be">
+      <mxGeometry x="12" y="44" width="212" height="52" as="geometry" />
+    </mxCell>
+
+    <mxCell id="gql" value="&lt;b&gt;GraphQL&lt;/b&gt;&lt;div style=&quot;font-size:9px&quot;&gt;HotChocolate&lt;/div&gt;" style="shape=component;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="be">
+      <mxGeometry x="236" y="44" width="212" height="52" as="geometry" />
+    </mxCell>
+
+    <mxCell id="layers" value="&lt;b&gt;Capa de aplicación y dominio&lt;/b&gt;" style="shape=component;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="be">
+      <mxGeometry x="12" y="108" width="436" height="52" as="geometry" />
+    </mxCell>
+
+    <mxCell id="infra" value="&lt;b&gt;Infraestructura&lt;/b&gt;" style="shape=component;html=1;whiteSpace=wrap;align=center;verticalAlign=middle;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;" vertex="1" parent="be">
+      <mxGeometry x="12" y="172" width="436" height="52" as="geometry" />
+    </mxCell>
+
+    <mxCell id="dbs" value="&lt;div style=&quot;font-size:10px&quot;&gt;«device»&lt;/div&gt;&lt;div style=&quot;font-size:13px&quot;&gt;&lt;b&gt;Servidor de bases de datos&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=44;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=12;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1150" y="80" width="300" height="330" as="geometry" />
+    </mxCell>
+
+    <mxCell id="dockerDb" value="&lt;div style=&quot;font-size:9px&quot;&gt;«execution environment»&lt;/div&gt;&lt;div style=&quot;font-size:11px&quot;&gt;&lt;b&gt;Docker&lt;/b&gt;&lt;/div&gt;" style="swimlane;html=1;whiteSpace=wrap;startSize=44;container=1;collapsible=0;rounded=0;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;swimlaneFillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=11;verticalAlign=middle;" vertex="1" parent="dbs">
+      <mxGeometry x="12" y="52" width="276" height="262" as="geometry" />
+    </mxCell>
+
+    <mxCell id="pg" value="&lt;div style=&quot;font-size:9px&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:11px&quot;&gt;&lt;b&gt;PostgreSQL&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Usuarios, pedidos y datos relacionales&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="dockerDb">
+      <mxGeometry x="14" y="52" width="248" height="88" as="geometry" />
+    </mxCell>
+
+    <mxCell id="mongo" value="&lt;div style=&quot;font-size:9px&quot;&gt;«artifact»&lt;/div&gt;&lt;div style=&quot;font-size:11px&quot;&gt;&lt;b&gt;MongoDB&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Productos, categorías y catálogo&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="dockerDb">
+      <mxGeometry x="14" y="152" width="248" height="88" as="geometry" />
+    </mxCell>
+
+    <mxCell id="mp" value="&lt;div style=&quot;font-size:9px&quot;&gt;«node»&lt;/div&gt;&lt;div style=&quot;font-size:12px&quot;&gt;&lt;b&gt;Mercado Pago&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Procesamiento de pagos&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="420" y="700" width="230" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="pp" value="&lt;div style=&quot;font-size:9px&quot;&gt;«node»&lt;/div&gt;&lt;div style=&quot;font-size:12px&quot;&gt;&lt;b&gt;PayPal&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Procesamiento de pagos&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="700" y="700" width="230" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="sg" value="&lt;div style=&quot;font-size:9px&quot;&gt;«node»&lt;/div&gt;&lt;div style=&quot;font-size:12px&quot;&gt;&lt;b&gt;SendGrid&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Envío de correos electrónicos&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="980" y="700" width="230" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="push" value="&lt;div style=&quot;font-size:9px&quot;&gt;«node»&lt;/div&gt;&lt;div style=&quot;font-size:12px&quot;&gt;&lt;b&gt;Notificaciones Push&lt;/b&gt;&lt;/div&gt;&lt;div style=&quot;font-size:9px&quot;&gt;Servicio de notificaciones&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=wrap;shadow=0;strokeColor=#000000;fillColor=#FFFFFF;fontColor=#000000;fontFamily=Helvetica;fontSize=10;verticalAlign=middle;" vertex="1" parent="1">
+      <mxGeometry x="1260" y="700" width="230" height="110" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e1" value="&lt;b&gt;HTTPS&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:9px&quot;&gt;API REST · GraphQL&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=1;exitY=0.44;entryX=0;entryY=0.3;" edge="1" parent="1" source="client" target="app">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e2" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=1;exitY=0.327;entryX=0;entryY=0.5;" edge="1" parent="1" source="app" target="pg">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e3" value="consultas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=1;exitY=0.549;entryX=0;entryY=0.5;" edge="1" parent="1" source="app" target="mongo">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e4" value="Pagos · HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=0.048;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app" target="mp">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e5" value="Pagos · HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=0.587;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="app" target="pp">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e6" value="Correo · HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=1;exitY=0.88;entryX=0.5;entryY=0;" edge="1" parent="1" source="app" target="sg">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+
+    <mxCell id="e7" value="Push · HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;shadow=0;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=9;labelBackgroundColor=#FFFFFF;startArrow=none;endArrow=none;exitX=1;exitY=0.8;entryX=0.5;entryY=0;" edge="1" parent="1" source="app" target="push">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+  </root>
+</mxGraphModel>

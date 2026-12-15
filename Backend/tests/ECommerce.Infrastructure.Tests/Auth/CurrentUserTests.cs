@@ -131,6 +131,9 @@ public class CurrentUserTests
         public Task<User?> GetByGoogleId(string googleId) =>
             throw new NotSupportedException();
 
+        public Task<User?> GetByEmailVerificationTokenHash(string tokenHash) =>
+            throw new NotSupportedException();
+
         public Task Save(User user) =>
             throw new NotSupportedException();
 

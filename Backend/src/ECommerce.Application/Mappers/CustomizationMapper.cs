@@ -9,7 +9,8 @@ public static class CustomizationMapper
     {
         return new CustomizationResponse(
             customization.Description,
-            customization.IsWrap
+            customization.IsWrap,
+            customization.AdditionalPrice
         );
     }
 }

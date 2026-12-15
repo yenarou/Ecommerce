@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro'
+import { useTranslations } from '../i18n/ui.js'
+import '../styles/Legal.css'
+
+const locale = Astro.currentLocale ?? 'es'
+const t = useTranslations(locale)
+const { page } = Astro.props
+---
+<Layout title={`${page.title} | Hilo y Alma`} description={page.intro}>
+  <article class="container legal">
+    <header class="legal__header">
+      <h1 class="legal__title">{page.title}</h1>
+      <p class="legal__updated">{page.updated}</p>
+      <p class="legal__intro">{page.intro}</p>
+    </header>
+
+    {page.sections.map((section) => (
+      <section class="legal__section">
+        <h2>{section.title}</h2>
+        {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        {section.bullets && (
+          <ul>
+            {section.bullets.map((item) => <li>{item}</li>)}
+          </ul>
+        )}
+      </section>
+    ))}
+
+    <p class="legal__back">
+      <a href={locale === 'en' ? '/en' : '/'}>{t('common.inicio')}</a>
+    </p>
+  </article>
+</Layout>

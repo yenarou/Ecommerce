@@ -3,15 +3,29 @@ import { useEffect, useState } from 'react'
 import { getOrders } from '../api/orders'
 import { useAuth } from '../stores/auth'
 import { useTranslations, traducirProducto } from '../i18n/ui.js'
+import { downloadOrderInvoice, openOrderInvoice } from '../lib/invoice'
 import '../styles/Orders.css'
 
 function getStatusValue(status) {
   return typeof status === 'string' ? status : status?.value
 }
 
+function getOrderTotal(order) {
+  if (order.total !== undefined && order.total !== null) return Number(order.total)
+  return (order.items ?? []).reduce((sum, item) => {
+    const unit = (Number(item.product?.price) || 0) + (Number(item.customization?.additionalPrice) || 0)
+    return sum + unit * (Number(item.quantity) || 0)
+  }, 0)
+}
+
+function getOrderCurrency(order) {
+  return order.currency || order.items?.[0]?.product?.currency || 'MXN'
+}
+
 export default function Orders({ locale = 'es' }) {
   const t = useTranslations(locale)
-  const token = useAuth((state) => state.user?.token)
+  const user = useAuth((state) => state.user)
+  const token = user?.token
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -53,6 +67,17 @@ export default function Orders({ locale = 'es' }) {
       active = false
     }
   }, [token])
+
+  function handleInvoice(order) {
+    const options = {
+      locale,
+      customerName: user?.username ?? '',
+      customerEmail: user?.email ?? '',
+    }
+    if (!openOrderInvoice(order, options)) {
+      downloadOrderInvoice(order, options)
+    }
+  }
 
   return (
     <main className="container orders-page">
@@ -138,11 +163,27 @@ export default function Orders({ locale = 'es' }) {
                 </ul>
 
                 <footer className="order-card__footer">
-                  <h3>{t('ord.direccion')}</h3>
-                  <address>
-                    {order.address.street}, {order.address.city}, {order.address.state},{' '}
-                    {order.address.zipCode}, {order.address.country}
-                  </address>
+                  <div>
+                    <h3>{t('ord.direccion')}</h3>
+                    <address>
+                      {order.address.street}, {order.address.city}, {order.address.state},{' '}
+                      {order.address.zipCode}, {order.address.country}
+                    </address>
+                  </div>
+                  <div className="order-card__actions">
+                    <p className="order-card__total">
+                      <span>{t('ord.total')}</span>
+                      <strong>${getOrderTotal(order).toFixed(2)} {getOrderCurrency(order)}</strong>
+                    </p>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => handleInvoice(order)}
+                      title={t('ord.facturaAyuda')}
+                    >
+                      {t('ord.factura')}
+                    </button>
+                  </div>
                 </footer>
               </article>
             )

@@ -40,7 +40,8 @@ public static class CartMapper
                         ? null
                         : new CustomizationResponse(
                             item.Customization.Description,
-                            item.Customization.IsWrap
+                            item.Customization.IsWrap,
+                            item.Customization.AdditionalPrice
                         )
                 ))
                 .ToList()

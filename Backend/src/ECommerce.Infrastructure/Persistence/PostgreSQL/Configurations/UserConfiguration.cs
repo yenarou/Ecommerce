@@ -38,6 +38,15 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.GoogleId)
             .IsRequired(false);
 
+        builder.Property(user => user.EmailVerified)
+            .IsRequired();
+
+        builder.Property(user => user.EmailVerificationTokenHash)
+            .IsRequired(false);
+
+        builder.Property(user => user.EmailVerificationTokenExpiresAt)
+            .IsRequired(false);
+
         builder.Property(user => user.AuthProvider)
             .HasConversion<string>()
             .IsRequired();
@@ -47,5 +56,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.HasIndex(user => user.GoogleId)
             .IsUnique();
+
+        builder.HasIndex(user => user.EmailVerificationTokenHash);
     }
 }

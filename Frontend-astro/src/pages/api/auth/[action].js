@@ -12,7 +12,7 @@ function reply(res, body) {
 
 export async function POST({ params, request }) {
   const action = params.action
-  if (action !== 'login' && action !== 'register') {
+  if (action !== 'login' && action !== 'register' && action !== 'verify-email' && action !== 'resend-verification') {
     return new Response('No encontrado', { status: 404 })
   }
 

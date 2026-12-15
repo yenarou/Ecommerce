@@ -74,6 +74,59 @@ public class CatalogUseCaseTests
     }
 
     [Fact]
+    public async Task GetPublishedProducts_PassesSearchAndPriceRangeToRepository()
+    {
+        var productRepository = new Mock<IProductRepository>();
+        var categoryRepository = new Mock<ICategoryRepository>();
+        var product = CreateProduct(Category.Create("decor", "Decor"));
+        productRepository
+            .Setup(repository => repository.FilterPublished(
+                It.Is<CatalogFilter>(filter =>
+                    filter.Search == "amigurumi"
+                    && filter.MinPrice == 100m
+                    && filter.MaxPrice == 500m
+                    && filter.CategoryId == null),
+                1,
+                12))
+            .ReturnsAsync(new PaginatedResult<Product>([product], 1));
+        var useCase = new GetPublishedProductsCase(productRepository.Object, categoryRepository.Object);
+
+        var response = await useCase.Execute(
+            1,
+            12,
+            search: "  amigurumi  ",
+            minPrice: 100m,
+            maxPrice: 500m);
+
+        Assert.Single(response.Items);
+        categoryRepository.Verify(
+            repository => repository.GetBySlug(It.IsAny<string>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task GetPublishedProducts_RejectsInvalidPriceRanges()
+    {
+        var productRepository = new Mock<IProductRepository>();
+        var categoryRepository = new Mock<ICategoryRepository>();
+        var useCase = new GetPublishedProductsCase(productRepository.Object, categoryRepository.Object);
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            useCase.Execute(1, 12, minPrice: -1m));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            useCase.Execute(1, 12, maxPrice: -1m));
+        await Assert.ThrowsAsync<ArgumentException>(() =>
+            useCase.Execute(1, 12, minPrice: 500m, maxPrice: 100m));
+
+        productRepository.Verify(
+            repository => repository.FilterPublished(
+                It.IsAny<CatalogFilter>(),
+                It.IsAny<int>(),
+                It.IsAny<int>()),
+            Times.Never);
+    }
+
+    [Fact]
     public async Task GetCategory_MapsFoundCategoryByIdAndSlug()
     {
         var repository = new Mock<ICategoryRepository>();

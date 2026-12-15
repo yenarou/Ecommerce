@@ -1,0 +1,116 @@
+.search-page {
+  padding-block: var(--space-4) var(--space-6);
+}
+
+.search-page__crumbs {
+  font-size: var(--step--1);
+  color: var(--color-ink-soft);
+  margin-bottom: var(--space-3);
+}
+
+.search-page__crumbs a {
+  color: var(--color-ink-soft);
+  text-decoration: none;
+}
+
+.search-page__crumbs a:hover {
+  color: var(--color-thread);
+}
+
+.search-page__layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.search-page__main {
+  min-width: 0;
+}
+
+.search-page__title {
+  font-size: var(--step-3);
+  margin-bottom: var(--space-3);
+}
+
+.search-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-paper-soft);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+}
+
+.search-filters__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  flex: 0 1 9rem;
+}
+
+.search-filters__group--wide {
+  flex: 1 1 16rem;
+}
+
+.search-filters__group label {
+  font-size: var(--step--1);
+  color: var(--color-ink-soft);
+}
+
+.search-filters__group input {
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-paper);
+  border-radius: var(--radius-sm);
+  padding: 0.5em 0.7em;
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--color-ink);
+  min-width: 0;
+}
+
+.search-filters__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.search-page__price-label {
+  margin-top: var(--space-2);
+  color: var(--color-ink-soft);
+  font-size: var(--step--1);
+}
+
+.search-page__error {
+  color: var(--color-thread-dark);
+  font-size: var(--step--1);
+  margin-top: var(--space-2);
+}
+
+.search-page__count {
+  margin-block: var(--space-3) var(--space-3);
+  color: var(--color-ink-soft);
+}
+
+.search-page__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  color: var(--color-ink-soft);
+}
+
+.search-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 860px) {
+  .search-page__layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}

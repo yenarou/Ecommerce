@@ -2,7 +2,9 @@
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Repositories;
 using ECommerce.Domain.ValueObjects;
+using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Text.RegularExpressions;
 
 namespace ECommerce.Infrastructure.Persistence.MongoDB.Repositories;
 
@@ -43,15 +45,13 @@ public class MongoDbProductRepository(IMongoDatabase database, IDomainEventDispa
             product => product.IsPublished,
             true);
 
-        if (catalogFilter.CategoryId.HasValue)
-            filter &= Builders<Product>.Filter.Eq(
-                product => product.CategoryId,
-                catalogFilter.CategoryId.Value);
+        filter = ApplyCatalogFilters(filter, catalogFilter);
 
         var total = await _products.CountDocumentsAsync(filter);
 
         var items = await _products
             .Find(filter)
+            .SortByDescending(product => product.CreatedAt)
             .Skip((page - 1) * size)
             .Limit(size)
             .ToListAsync();
@@ -73,17 +73,45 @@ public class MongoDbProductRepository(IMongoDatabase database, IDomainEventDispa
             product => product.IsPublished,
             true);
 
+        filter = ApplyCatalogFilters(filter, catalogFilter);
+
+        var products = await _products
+            .Find(filter)
+            .SortByDescending(product => product.CreatedAt)
+            .ToListAsync();
+
+        await RestoreCategoriesAsync(products);
+        return products;
+    }
+
+    private static FilterDefinition<Product> ApplyCatalogFilters(
+        FilterDefinition<Product> filter,
+        CatalogFilter catalogFilter)
+    {
         if (catalogFilter.CategoryId.HasValue)
             filter &= Builders<Product>.Filter.Eq(
                 product => product.CategoryId,
                 catalogFilter.CategoryId.Value);
 
-        var products = await _products
-            .Find(filter)
-            .ToListAsync();
+        if (!string.IsNullOrWhiteSpace(catalogFilter.Search))
+        {
+            var escapedSearch = Regex.Escape(catalogFilter.Search.Trim());
+            filter &= Builders<Product>.Filter.Regex(
+                product => product.Name,
+                new BsonRegularExpression(escapedSearch, "i"));
+        }
 
-        await RestoreCategoriesAsync(products);
-        return products;
+        if (catalogFilter.MinPrice.HasValue)
+            filter &= Builders<Product>.Filter.Gte(
+                "Price.Amount",
+                new BsonDecimal128(catalogFilter.MinPrice.Value));
+
+        if (catalogFilter.MaxPrice.HasValue)
+            filter &= Builders<Product>.Filter.Lte(
+                "Price.Amount",
+                new BsonDecimal128(catalogFilter.MaxPrice.Value));
+
+        return filter;
     }
 
     public async Task Save(Product product)

@@ -8,6 +8,7 @@ import { useTranslations } from '../i18n/ui.js'
 export default function AuthLinks({ locale = 'es' }) {
   const t = useTranslations(locale)
   const user = useAuth((s) => s.user)
+  const setUser = useAuth((s) => s.setUser)
   const logout = useAuth((s) => s.logout)
   const clearCart = useCartStore((s) => s.clearCart)
 
@@ -20,7 +21,11 @@ export default function AuthLinks({ locale = 'es' }) {
     if (!user?.token) return
     getMe(user.token)
       .then((me) => {
-        if (me === null) handleLogout()
+        if (me === null) {
+          handleLogout()
+          return
+        }
+        if (me) setUser({ ...user, ...me })
       })
       .catch(() => {})
   }, [])

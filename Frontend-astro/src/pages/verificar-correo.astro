@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro'
+import VerifyEmail from '../components/VerifyEmail.jsx'
+import { useTranslations } from '../i18n/ui.js'
+
+const locale = Astro.currentLocale ?? 'es'
+const t = useTranslations(locale)
+---
+<Layout title={`${t('verifica.titulo')} | Hilo y Alma`}>
+  <VerifyEmail client:only="react" locale={locale} />
+</Layout>

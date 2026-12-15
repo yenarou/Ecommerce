@@ -1,6 +1,7 @@
 using ECommerce.Application.DTOs.Requests;
 using ECommerce.Application.DTOs.Responses;
 using ECommerce.Application.Interfaces;
+using ECommerce.Application.Services;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Exceptions;
 using ECommerce.Domain.Repositories;
@@ -10,10 +11,10 @@ namespace ECommerce.Application.UseCases.Auth;
 
 public class RegisterWithEmailUseCase(
     IPasswordHasher passwordHasher,
-    ITokenService tokenService,
-    IUserRepository userRepository)
+    IUserRepository userRepository,
+    IAccountEmailSender accountEmailSender)
 {
-    public async Task<AuthResponse> Execute(RegisterWithEmailRequest request)
+    public async Task<RegisterResponse> Execute(RegisterWithEmailRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 6)
             throw new ArgumentException("La contraseña debe tener al menos 6 caracteres.");
@@ -25,9 +26,20 @@ public class RegisterWithEmailUseCase(
         var hashedPassword = passwordHasher.Hash(request.Password);
         var email = Email.Create(request.Email);
         var user = User.CreateLocalUser(request.Username, email, hashedPassword);
-        await userRepository.Save(user);
 
-        var token = tokenService.Generate(user);
-        return new AuthResponse(token, user.Id, user.Name);
+        var verificationToken = EmailVerificationTokens.Generate();
+        user.SetEmailVerificationToken(
+            EmailVerificationTokens.Hash(verificationToken),
+            DateTime.UtcNow.Add(EmailVerificationTokens.Lifetime));
+
+        await userRepository.Save(user);
+        await accountEmailSender.SendVerificationEmail(user, verificationToken);
+
+        return new RegisterResponse(
+            user.Id,
+            user.Email.Value,
+            RequiresEmailVerification: true,
+            Message: "Cuenta creada. Revisa tu correo para verificar tu cuenta antes de iniciar sesión."
+        );
     }
 }

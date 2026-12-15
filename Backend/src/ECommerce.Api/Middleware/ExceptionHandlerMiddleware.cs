@@ -60,6 +60,12 @@ public class ExceptionHandlerMiddleware
             InvalidEmailException e =>
                 (400, "Invalid Email", e.Message),
 
+            EmailNotVerifiedException e =>
+                (403, "Email Not Verified", e.Message),
+
+            InvalidEmailVerificationTokenException e =>
+                (400, "Invalid Verification Token", e.Message),
+
             // 409 Conflict
             EmailAlreadyRegisteredException e =>
                 (409, "Email Already Registered", e.Message),

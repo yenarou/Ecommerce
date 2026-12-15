@@ -25,7 +25,10 @@ public class LoginWithEmailUseCase(
         if (existingUser.PasswordHash != null && !passwordHasher.Verify(request.Password, existingUser.PasswordHash))
             throw new InvalidCredentialsException(request.Email);
 
+        if (!existingUser.EmailVerified)
+            throw new EmailNotVerifiedException(existingUser.Email.Value);
+
         var token = tokenService.Generate(existingUser);
-        return new AuthResponse(token, existingUser.Id, existingUser.Name, existingUser.Role.ToString());
+        return new AuthResponse(token, existingUser.Id, existingUser.Name, existingUser.Role.ToString(), existingUser.Email.Value);
     }
 }

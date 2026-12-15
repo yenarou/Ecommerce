@@ -61,15 +61,15 @@ export async function fetchCategoryBySlug(slug) {
   }
 }
 
-export async function fetchProducts({ page = 1, pageSize = 12, categorySlug } = {}) {
+export async function fetchProducts({ page = 1, pageSize = 12, categorySlug, search, minPrice, maxPrice } = {}) {
   const data = await gql(`
-    query($page: Int, $pageSize: Int, $categorySlug: String) {
-      products(page: $page, pageSize: $pageSize, categorySlug: $categorySlug) {
+    query($page: Int, $pageSize: Int, $categorySlug: String, $search: String, $minPrice: Decimal, $maxPrice: Decimal) {
+      products(page: $page, pageSize: $pageSize, categorySlug: $categorySlug, search: $search, minPrice: $minPrice, maxPrice: $maxPrice) {
         total totalPages page pageSize
         items { id categoryId name price stock images { url alt } categoryName }
       }
     }
-  `, { page, pageSize, categorySlug })
+  `, { page, pageSize, categorySlug, search, minPrice, maxPrice })
 
   return {
     ...data.products,

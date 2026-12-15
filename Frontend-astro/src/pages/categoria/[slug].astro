@@ -5,15 +5,33 @@ import ProductCard from '../../components/ProductCard.astro'
 import { fetchCategoryBySlug } from '../../api/catalog'
 import { useTranslations, rutaLocal, traducirCategoria } from '../../i18n/ui.js'
 import '../../styles/CategoryDetail.css'
+import '../../styles/Search.css'
 
 const locale = Astro.currentLocale ?? 'es'
 const t = useTranslations(locale)
+
+function parsePrice(value) {
+  if (!value) return undefined
+  const parsed = Number(String(value).replace(',', '.'))
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+}
 
 const { slug } = Astro.params
 const categoryRaw = slug ? await fetchCategoryBySlug(slug) : null
 if (!categoryRaw) Astro.response.status = 404
 const category = traducirCategoria(locale, categoryRaw)
-const products: any[] = category?.products ?? []
+const allProducts: any[] = category?.products ?? []
+
+const minPrice = parsePrice(Astro.url.searchParams.get('min'))
+const maxPrice = parsePrice(Astro.url.searchParams.get('max'))
+const invalidRange = minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice
+const products = invalidRange
+  ? allProducts
+  : allProducts.filter((product) => (
+      (minPrice === undefined || Number(product.price) >= minPrice)
+      && (maxPrice === undefined || Number(product.price) <= maxPrice)
+    ))
+const hasPriceFilter = minPrice !== undefined || maxPrice !== undefined
 ---
 <Layout
   title={category ? `${category.name} | Hilo y Alma` : t('cat.noEncontrada')}
@@ -31,10 +49,30 @@ const products: any[] = category?.products ?? []
         <h1 class="category-detail__title">{category.name}</h1>
         <p class="category-detail__description">{category.description}</p>
 
+        <form class="search-filters" method="get" action={rutaLocal(locale, `/categoria/${slug}`)} role="search">
+          <div class="search-filters__group">
+            <label for="cat-min">{t('buscar.desde')}</label>
+            <input id="cat-min" type="number" name="min" min="0" step="0.01" value={minPrice ?? ''} inputmode="decimal" />
+          </div>
+          <div class="search-filters__group">
+            <label for="cat-max">{t('buscar.hasta')}</label>
+            <input id="cat-max" type="number" name="max" min="0" step="0.01" value={maxPrice ?? ''} inputmode="decimal" />
+          </div>
+          <div class="search-filters__actions">
+            <button type="submit" class="btn btn-primary">{t('buscar.aplicar')}</button>
+            <a class="btn" href={rutaLocal(locale, `/categoria/${slug}`)}>{t('buscar.limpiar')}</a>
+          </div>
+        </form>
+        <p class="search-page__price-label">{t('buscar.enCategoria')}</p>
+
+        {invalidRange && (
+          <p class="search-page__error" role="alert">{t('buscar.precioInvalido')}</p>
+        )}
+
         <hr class="stitch-divider" />
 
         {products.length === 0 ? (
-          <p class="category-detail__empty">{t('cat.vacia')}</p>
+          <p class="category-detail__empty">{hasPriceFilter ? t('buscar.vacio') : t('cat.vacia')}</p>
         ) : (
           <div class="category-detail__grid">
             {products.map((product, i) => <ProductCard product={product} level={2} priority={i < 2} />)}

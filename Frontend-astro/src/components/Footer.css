@@ -42,6 +42,17 @@
   line-height: 1.7;
 }
 
+.footer__text a {
+  color: #d9cfc0;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.footer__text a:hover {
+  color: var(--color-mustard);
+  border-bottom-color: var(--color-mustard);
+}
+
 .footer__legal {
   border-top: 1px solid #4a4136;
   text-align: center;

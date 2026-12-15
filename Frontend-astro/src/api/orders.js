@@ -23,10 +23,17 @@ export async function getOrders(token = useAuth.getState().user?.token) {
         status {
           value
         }
+        total
+        currency
         items {
           id
           productId
           quantity
+          customization {
+            description
+            isWrap
+            additionalPrice
+          }
         }
       }
     }

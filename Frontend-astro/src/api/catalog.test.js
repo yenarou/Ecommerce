@@ -86,6 +86,9 @@ describe('catalog API', () => {
       page: 1,
       pageSize: 12,
       categorySlug: undefined,
+      search: undefined,
+      minPrice: undefined,
+      maxPrice: undefined,
     })
     expect(result.items[0]).toMatchObject({
       id: 'p-1',
