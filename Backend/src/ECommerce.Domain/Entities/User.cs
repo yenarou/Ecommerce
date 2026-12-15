@@ -15,7 +15,7 @@ public class User
     {
     }
 
-    private User(Guid id, string name, Email email, string? passwordHash, string? googleId, AuthProvider authProvider, UserRole role)
+    private User(Guid id, string name, Email email, string? passwordHash, string? googleId, AuthProvider authProvider, UserRole role, bool emailVerified)
     {
         Id = id;
         Name = name;
@@ -24,6 +24,7 @@ public class User
         GoogleId = googleId;
         AuthProvider = authProvider;
         Role = role;
+        EmailVerified = emailVerified;
     }
 
     public Guid Id { get; private set; }
@@ -32,6 +33,10 @@ public class User
     public string? PasswordHash { get; private set; }
     public string? GoogleId { get; private set; }
     public AuthProvider AuthProvider { get; }
+
+    public bool EmailVerified { get; private set; }
+    public string? EmailVerificationTokenHash { get; private set; }
+    public DateTime? EmailVerificationTokenExpiresAt { get; private set; }
 
     //manejar roles, agregar rol de cliente a los creates
     public UserRole Role  { get; private set; }
@@ -48,7 +53,7 @@ public class User
         if (string.IsNullOrWhiteSpace(passwordHash))
             throw new ArgumentException("Password hash cannot be null or empty.", nameof(passwordHash));
 
-        return new User(Guid.NewGuid(), name, email, passwordHash, null, AuthProvider.Local, role);
+        return new User(Guid.NewGuid(), name, email, passwordHash, null, AuthProvider.Local, role, emailVerified: false);
     }
 
     public static User CreateGoogleUser(string name, Email email, string googleId)
@@ -63,7 +68,7 @@ public class User
         if (string.IsNullOrWhiteSpace(googleId))
             throw new ArgumentException("Google ID cannot be null or empty.", nameof(googleId));
 
-        return new User(Guid.NewGuid(), name, email, null, googleId, AuthProvider.Google, UserRole.Customer);
+        return new User(Guid.NewGuid(), name, email, null, googleId, AuthProvider.Google, UserRole.Customer, emailVerified: true);
     }
 
     public void UpdateProfile(string name, Email email)
@@ -99,5 +104,30 @@ public class User
             throw new InvalidOperationException("A different Google account is already linked.");
 
         GoogleId = googleId;
+    }
+
+    public void SetEmailVerificationToken(string tokenHash, DateTime expiresAt)
+    {
+        if (string.IsNullOrWhiteSpace(tokenHash))
+            throw new ArgumentException("Token hash cannot be null or empty.", nameof(tokenHash));
+
+        EmailVerificationTokenHash = tokenHash;
+        EmailVerificationTokenExpiresAt = expiresAt;
+    }
+
+    public bool HasValidEmailVerificationToken(string tokenHash, DateTime now)
+    {
+        return !EmailVerified
+            && !string.IsNullOrWhiteSpace(EmailVerificationTokenHash)
+            && EmailVerificationTokenHash == tokenHash
+            && EmailVerificationTokenExpiresAt.HasValue
+            && EmailVerificationTokenExpiresAt.Value > now;
+    }
+
+    public void MarkEmailVerified()
+    {
+        EmailVerified = true;
+        EmailVerificationTokenHash = null;
+        EmailVerificationTokenExpiresAt = null;
     }
 }

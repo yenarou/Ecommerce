@@ -11,6 +11,15 @@ function mockAuth(username) {
   }
 }
 
+export class EmailNotVerifiedError extends Error {
+  constructor(message, email) {
+    super(message)
+    this.name = 'EmailNotVerifiedError'
+    this.code = 'email_not_verified'
+    this.email = email
+  }
+}
+
 async function post(path, body) {
   let res
   try {
@@ -25,16 +34,33 @@ async function post(path, body) {
   }
 
   if (!res.ok) {
+    let payload = null
+    try {
+      payload = await res.json()
+    } catch {
+      payload = null
+    }
+    const serverMessage = payload?.detail || payload?.message
+
+    if (path === 'login' && res.status === 403) {
+      throw new EmailNotVerifiedError(
+        serverMessage || 'Debes verificar tu correo antes de iniciar sesión.',
+        body.email,
+      )
+    }
     if (path === 'register' && res.status === 409) {
       throw new Error('Ya existe una cuenta con ese correo. Inicia sesión o usa otro correo.')
     }
     if (res.status === 429) {
       throw new Error('Demasiados intentos. Espera un momento e inténtalo de nuevo.')
     }
+    if (serverMessage) {
+      throw new Error(serverMessage)
+    }
     throw new Error(
       path === 'login'
         ? 'Correo o contraseña incorrectos.'
-        : 'No se pudo crear la cuenta. Revisa tus datos e inténtalo de nuevo.'
+        : 'No se pudo completar la solicitud. Revisa tus datos e inténtalo de nuevo.'
     )
   }
   return res.json()
@@ -48,6 +74,14 @@ export async function login(email, password) {
 export async function register(username, email, password) {
   if (USE_MOCK) return mockAuth(username)
   return post('register', { username, email, password })
+}
+
+export async function verifyEmail(token) {
+  return post('verify-email', { token })
+}
+
+export async function resendVerification(email) {
+  return post('resend-verification', { email })
 }
 
 export async function getGoogleUrl() {

@@ -1,0 +1,8 @@
+---
+import LegalPage from '../components/LegalPage.astro'
+import { legalPages } from '../i18n/legal.js'
+
+const locale = Astro.currentLocale ?? 'es'
+const page = (legalPages[locale] ?? legalPages.es).privacidad
+---
+<LegalPage page={page} />

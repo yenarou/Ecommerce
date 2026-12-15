@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Sidebar from '../components/Sidebar.astro'
+import ProductCard from '../components/ProductCard.astro'
+import { fetchProducts } from '../api/catalog'
+import { useTranslations, rutaLocal } from '../i18n/ui.js'
+import '../styles/Search.css'
+
+const locale = Astro.currentLocale ?? 'es'
+const t = useTranslations(locale)
+
+function parsePrice(value) {
+  if (!value) return undefined
+  const parsed = Number(String(value).replace(',', '.'))
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined
+}
+
+const query = (Astro.url.searchParams.get('q') ?? '').trim()
+const minPrice = parsePrice(Astro.url.searchParams.get('min'))
+const maxPrice = parsePrice(Astro.url.searchParams.get('max'))
+const invalidRange = minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice
+
+const result: any = await fetchProducts({
+  page: 1,
+  pageSize: 48,
+  search: query || undefined,
+  minPrice: invalidRange ? undefined : minPrice,
+  maxPrice: invalidRange ? undefined : maxPrice,
+})
+
+const products: any[] = result.items ?? []
+const hasFilters = Boolean(query || minPrice !== undefined || maxPrice !== undefined)
+const resultLabel = query
+  ? t('buscar.resultados').replace('{n}', String(result.total)).replace('{q}', query)
+  : t('buscar.resultadosFiltro').replace('{n}', String(result.total))
+---
+
+<Layout title={`${t('buscar.titulo')} | Hilo y Alma`} description={t('buscar.aria')}>
+  <div class="container search-page">
+    <nav class="search-page__crumbs" aria-label={t('common.ruta')}>
+      <a href={rutaLocal(locale, '/')}>{t('common.inicio')}</a> <span aria-hidden="true">/</span> {t('buscar.titulo')}
+    </nav>
+
+    <div class="search-page__layout">
+      <Sidebar />
+
+      <main class="search-page__main">
+        <h1 class="search-page__title">{t('buscar.titulo')}</h1>
+
+        <form class="search-filters" method="get" action={rutaLocal(locale, '/buscar')} role="search">
+          <div class="search-filters__group search-filters__group--wide">
+            <label for="search-q">{t('buscar.aria')}</label>
+            <input id="search-q" type="search" name="q" value={query} placeholder={t('buscar.placeholder')} autocomplete="off" />
+          </div>
+          <div class="search-filters__group">
+            <label for="search-min">{t('buscar.desde')}</label>
+            <input id="search-min" type="number" name="min" min="0" step="0.01" value={minPrice ?? ''} inputmode="decimal" />
+          </div>
+          <div class="search-filters__group">
+            <label for="search-max">{t('buscar.hasta')}</label>
+            <input id="search-max" type="number" name="max" min="0" step="0.01" value={maxPrice ?? ''} inputmode="decimal" />
+          </div>
+          <div class="search-filters__actions">
+            <button type="submit" class="btn btn-primary">{t('buscar.aplicar')}</button>
+            <a class="btn" href={rutaLocal(locale, '/buscar')}>{t('buscar.limpiar')}</a>
+          </div>
+        </form>
+
+        <p class="search-page__price-label">{t('buscar.precio')}</p>
+
+        {invalidRange && (
+          <p class="search-page__error" role="alert">{t('buscar.precioInvalido')}</p>
+        )}
+
+        <p class="search-page__count" role="status">{resultLabel}</p>
+
+        {products.length === 0 ? (
+          <div class="search-page__empty">
+            <p>{t('buscar.vacio')}</p>
+            {hasFilters && (
+              <a class="btn" href={rutaLocal(locale, '/buscar')}>{t('buscar.todos')}</a>
+            )}
+          </div>
+        ) : (
+          <div class="search-page__grid">
+            {products.map((product, i) => <ProductCard product={product} level={2} priority={i < 2} />)}
+          </div>
+        )}
+      </main>
+    </div>
+  </div>
+</Layout>

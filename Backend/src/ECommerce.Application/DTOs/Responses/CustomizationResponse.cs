@@ -2,4 +2,5 @@
 
 public record CustomizationResponse(
     string? Description,
-    bool IsWrap);
+    bool IsWrap,
+    decimal AdditionalPrice);

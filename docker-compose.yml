@@ -26,6 +26,8 @@ services:
       PayPal__BaseUrl: https://api-m.sandbox.paypal.com
       SendGrid__ApiKey: ${SENDGRID_API_KEY:-}
       SendGrid__FromEmail: ${SENDGRID_FROM_EMAIL:-}
+      SendGrid__FromName: ${SENDGRID_FROM_NAME:-Hilo y Alma}
+      SendGrid__FrontendBaseUrl: ${FRONTEND_BASE_URL:-http://localhost:15174}
 
       MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN}
 

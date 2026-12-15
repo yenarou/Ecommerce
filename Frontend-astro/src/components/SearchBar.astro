@@ -1,0 +1,19 @@
+---
+import { useTranslations, rutaLocal } from '../i18n/ui.js'
+
+const locale = Astro.currentLocale ?? 'es'
+const t = useTranslations(locale)
+const query = Astro.url.pathname.endsWith('/buscar') ? (Astro.url.searchParams.get('q') ?? '') : ''
+---
+<form class="topbar__search" action={rutaLocal(locale, '/buscar')} method="get" role="search">
+  <label class="visually-hidden" for="topbar-search">{t('buscar.aria')}</label>
+  <input
+    id="topbar-search"
+    type="search"
+    name="q"
+    value={query}
+    placeholder={t('buscar.placeholder')}
+    autocomplete="off"
+  />
+  <button type="submit">{t('buscar.ir')}</button>
+</form>

@@ -44,7 +44,14 @@ public class AuthenticateWithGoogleUseCase(
             await userRepository.Save(user);
         }
 
+        // Google ya confirmó la propiedad del correo, así que la cuenta queda verificada.
+        if (!user.EmailVerified && user.GoogleId is not null)
+        {
+            user.MarkEmailVerified();
+            await userRepository.Save(user);
+        }
+
         var token = tokenService.Generate(user);
-        return new AuthResponse(token, user.Id, user.Name, user.Role.ToString());
+        return new AuthResponse(token, user.Id, user.Name, user.Role.ToString(), user.Email.Value);
     }
 }

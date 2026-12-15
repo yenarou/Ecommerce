@@ -27,6 +27,12 @@ public class PostgreSqlUserRepository(ApplicationDbContext context) : IUserRepos
             .FirstOrDefaultAsync(user => user.GoogleId == googleId);
     }
 
+    public async Task<User?> GetByEmailVerificationTokenHash(string tokenHash)
+    {
+        return await context.Users
+            .FirstOrDefaultAsync(user => user.EmailVerificationTokenHash == tokenHash);
+    }
+
     public async Task Save(User user)
     {
         var exists = await context.Users

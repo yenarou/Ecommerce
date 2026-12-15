@@ -1,4 +1,5 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using ECommerce.Api.GraphQL;
 using ECommerce.Api.GraphQL.Mutations;
 using ECommerce.Api.GraphQL.Subscriptions;
@@ -94,6 +95,8 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<AuthenticateWithGoogleUseCase>();
 builder.Services.AddScoped<LoginWithEmailUseCase>();
 builder.Services.AddScoped<RegisterWithEmailUseCase>();
+builder.Services.AddScoped<VerifyEmailUseCase>();
+builder.Services.AddScoped<ResendVerificationEmailUseCase>();
 
 // Use Cases - Catalog
 builder.Services.AddScoped<GetCategoriesUseCase>();
@@ -149,6 +152,7 @@ builder.Services.AddScoped<CreatePayPalOrderUseCase>();
 builder.Services.AddScoped<CapturePayPalOrderUseCase>();
 builder.Services.Configure<SendGridOptions>(builder.Configuration.GetSection("SendGrid"));
 builder.Services.AddHttpClient<IOrderEmailSender, SendGridOrderEmailSender>(c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddHttpClient<IAccountEmailSender, SendGridAccountEmailSender>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
 // Autenticación: el backend valida el token (JWT) en las rutas con [Authorize]
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
@@ -187,6 +191,23 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", httpContext =>
+    {
+        var clientKey = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(
+            clientKey,
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+});
+
 builder.Services
     .AddGraphQLServer()
     .AddQueryType<Query>()
@@ -217,6 +238,8 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     {
         EmailAlreadyRegisteredException => (409, "Ese correo ya está registrado."),
         InvalidCredentialsException or UserNotFoundException => (401, "Correo o contraseña incorrectos."),
+        EmailNotVerifiedException => (403, "Debes verificar tu correo antes de iniciar sesión. Revisa tu bandeja de entrada."),
+        InvalidEmailVerificationTokenException => (400, "El enlace de verificación no es válido o ya expiró. Solicita uno nuevo."),
         InvalidEmailException => (400, "El correo no es válido."),
         ArgumentException => (400, "Los datos enviados no son válidos."),
         _ => (500, "Error interno del servidor.")
@@ -245,6 +268,16 @@ using (var scope = app.Services.CreateScope())
                 ALTER COLUMN "Description" DROP NOT NULL;
             ALTER TABLE "users"
                 ADD COLUMN IF NOT EXISTS "Role" integer NOT NULL DEFAULT 0;
+            ALTER TABLE "users"
+                ADD COLUMN IF NOT EXISTS "EmailVerified" boolean NOT NULL DEFAULT TRUE;
+            ALTER TABLE "users"
+                ALTER COLUMN "EmailVerified" SET DEFAULT FALSE;
+            ALTER TABLE "users"
+                ADD COLUMN IF NOT EXISTS "EmailVerificationTokenHash" text;
+            ALTER TABLE "users"
+                ADD COLUMN IF NOT EXISTS "EmailVerificationTokenExpiresAt" timestamp with time zone;
+            CREATE INDEX IF NOT EXISTS "IX_users_EmailVerificationTokenHash"
+                ON "users" ("EmailVerificationTokenHash");
             """);
     }
     catch (Exception ex)
@@ -299,6 +332,7 @@ if (app.Environment.IsDevelopment())
                 passwordHasher.Hash(password),
                 UserRole.Admin
             );
+            admin.MarkEmailVerified();
 
             db.Users.Add(admin);
             await db.SaveChangesAsync();
@@ -316,6 +350,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseCors("Frontend");
+
+app.UseRateLimiter();
 
 app.UseMiddleware<ExceptionHandlerMiddleware>();
 

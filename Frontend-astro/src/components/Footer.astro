@@ -1,8 +1,9 @@
 ---
 import './Footer.css'
-import { useTranslations } from '../i18n/ui.js'
+import { useTranslations, rutaLocal } from '../i18n/ui.js'
 
-const t = useTranslations(Astro.currentLocale ?? 'es')
+const locale = Astro.currentLocale ?? 'es'
+const t = useTranslations(locale)
 ---
 <footer class="footer">
   <div class="container footer__inner">
@@ -21,6 +22,11 @@ const t = useTranslations(Astro.currentLocale ?? 'es')
         <h3 class="footer__col-title">{t('footer.envios')}</h3>
         <p class="footer__text">{t('footer.envios1')}</p>
         <p class="footer__text">{t('footer.envios2')}</p>
+      </div>
+      <div>
+        <h3 class="footer__col-title">{t('footer.legal')}</h3>
+        <p class="footer__text"><a href={rutaLocal(locale, '/privacidad')}>{t('footer.privacidad')}</a></p>
+        <p class="footer__text"><a href={rutaLocal(locale, '/terminos')}>{t('footer.terminos')}</a></p>
       </div>
     </div>
   </div>

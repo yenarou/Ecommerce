@@ -17,15 +17,16 @@ public class AuthUseCaseTests
     {
         var users = new Mock<IUserRepository>();
         var hasher = new Mock<IPasswordHasher>();
-        var tokens = new Mock<ITokenService>();
+        var sender = new Mock<IAccountEmailSender>();
         users.Setup(repository => repository.GetByEmail("person@example.com")).ReturnsAsync((User?)null);
         hasher.Setup(service => service.Hash("password123")).Returns("hashed-password");
-        tokens.Setup(service => service.Generate(It.IsAny<User>())).Returns("jwt");
         User? savedUser = null;
         users.Setup(repository => repository.Save(It.IsAny<User>()))
             .Callback<User>(user => savedUser = user)
             .Returns(Task.CompletedTask);
-        var useCase = new RegisterWithEmailUseCase(hasher.Object, tokens.Object, users.Object);
+        sender.Setup(service => service.SendVerificationEmail(It.IsAny<User>(), It.IsAny<string>()))
+            .Returns(Task.CompletedTask);
+        var useCase = new RegisterWithEmailUseCase(hasher.Object, users.Object, sender.Object);
 
         var response = await useCase.Execute(
             new RegisterWithEmailRequest("Person", "person@example.com", "password123"));
@@ -35,8 +36,14 @@ public class AuthUseCaseTests
         Assert.Equal("person@example.com", savedUser.Email.Value);
         Assert.Equal("hashed-password", savedUser.PasswordHash);
         Assert.Equal(AuthProvider.Local, savedUser.AuthProvider);
-        Assert.Equal("jwt", response.Token);
+        Assert.False(savedUser.EmailVerified);
+        Assert.False(string.IsNullOrWhiteSpace(savedUser.EmailVerificationTokenHash));
+        Assert.True(response.RequiresEmailVerification);
+        Assert.Equal("person@example.com", response.Email);
         users.Verify(repository => repository.Save(savedUser), Times.Once);
+        sender.Verify(
+            service => service.SendVerificationEmail(savedUser, It.IsAny<string>()),
+            Times.Once);
     }
 
     [Theory]
@@ -51,8 +58,8 @@ public class AuthUseCaseTests
         var hasher = new Mock<IPasswordHasher>();
         var useCase = new RegisterWithEmailUseCase(
             hasher.Object,
-            Mock.Of<ITokenService>(),
-            users.Object);
+            users.Object,
+            Mock.Of<IAccountEmailSender>());
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             useCase.Execute(new RegisterWithEmailRequest("Person", email, password)));
@@ -69,8 +76,8 @@ public class AuthUseCaseTests
         users.Setup(repository => repository.GetByEmail(existingUser.Email.Value)).ReturnsAsync(existingUser);
         var useCase = new RegisterWithEmailUseCase(
             Mock.Of<IPasswordHasher>(),
-            Mock.Of<ITokenService>(),
-            users.Object);
+            users.Object,
+            Mock.Of<IAccountEmailSender>());
 
         await Assert.ThrowsAsync<EmailAlreadyRegisteredException>(() =>
             useCase.Execute(new RegisterWithEmailRequest(
@@ -271,9 +278,80 @@ public class AuthUseCaseTests
         users.Verify(repository => repository.GetByGoogleId(It.IsAny<string>()), Times.Never);
     }
 
-    private static User CreateLocalUser() =>
-        User.CreateLocalUser(
+    [Fact]
+    public async Task LoginWithEmail_RejectsUnverifiedLocalAccount()
+    {
+        var user = User.CreateLocalUser(
             "Person",
             Email.Create("person@example.com"),
             "stored-hash");
+        var users = new Mock<IUserRepository>();
+        var hasher = new Mock<IPasswordHasher>();
+        users.Setup(repository => repository.GetByEmail(user.Email.Value)).ReturnsAsync(user);
+        hasher.Setup(service => service.Verify("password123", "stored-hash")).Returns(true);
+        var useCase = new LoginWithEmailUseCase(
+            hasher.Object,
+            Mock.Of<ITokenService>(),
+            users.Object);
+
+        await Assert.ThrowsAsync<EmailNotVerifiedException>(() =>
+            useCase.Execute(new LoginEmailRequest(user.Email.Value, "password123")));
+    }
+
+    [Fact]
+    public async Task VerifyEmail_MarksUserAsVerifiedAndClearsTheToken()
+    {
+        var user = User.CreateLocalUser(
+            "Person",
+            Email.Create("person@example.com"),
+            "stored-hash");
+        var token = "verification-token";
+        user.SetEmailVerificationToken(
+            ECommerce.Application.Services.EmailVerificationTokens.Hash(token),
+            DateTime.UtcNow.AddHours(1));
+        var users = new Mock<IUserRepository>();
+        users.Setup(repository => repository.GetByEmailVerificationTokenHash(It.IsAny<string>()))
+            .ReturnsAsync(user);
+        var useCase = new VerifyEmailUseCase(users.Object);
+
+        await useCase.Execute(token);
+
+        Assert.True(user.EmailVerified);
+        Assert.Null(user.EmailVerificationTokenHash);
+        Assert.Null(user.EmailVerificationTokenExpiresAt);
+        users.Verify(repository => repository.Save(user), Times.Once);
+    }
+
+    [Fact]
+    public async Task VerifyEmail_RejectsExpiredOrUnknownTokens()
+    {
+        var user = User.CreateLocalUser(
+            "Person",
+            Email.Create("person@example.com"),
+            "stored-hash");
+        user.SetEmailVerificationToken(
+            ECommerce.Application.Services.EmailVerificationTokens.Hash("old-token"),
+            DateTime.UtcNow.AddMinutes(-1));
+        var users = new Mock<IUserRepository>();
+        users.Setup(repository => repository.GetByEmailVerificationTokenHash(It.IsAny<string>()))
+            .ReturnsAsync(user);
+        var useCase = new VerifyEmailUseCase(users.Object);
+
+        await Assert.ThrowsAsync<InvalidEmailVerificationTokenException>(() =>
+            useCase.Execute("old-token"));
+        await Assert.ThrowsAsync<InvalidEmailVerificationTokenException>(() =>
+            useCase.Execute(""));
+
+        users.Verify(repository => repository.Save(It.IsAny<User>()), Times.Never);
+    }
+
+    private static User CreateLocalUser()
+    {
+        var user = User.CreateLocalUser(
+            "Person",
+            Email.Create("person@example.com"),
+            "stored-hash");
+        user.MarkEmailVerified();
+        return user;
+    }
 }

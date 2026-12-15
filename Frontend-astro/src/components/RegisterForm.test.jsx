@@ -2,13 +2,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
-vi.mock('../api/auth', () => ({ register: vi.fn() }))
+vi.mock('../api/auth', () => ({
+  register: vi.fn(),
+  resendVerification: vi.fn(),
+}))
 vi.mock('../stores/cart', () => ({
   useCartStore: { getState: vi.fn(() => ({ loadFromServer: vi.fn() })) },
 }))
 vi.mock('./GoogleButton.jsx', () => ({ default: () => null }))
 
-import { register } from '../api/auth'
+import { register, resendVerification } from '../api/auth'
 import RegisterForm from './RegisterForm'
 
 afterEach(() => {
@@ -47,5 +50,20 @@ describe('RegisterForm', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Correo ya registrado')
     expect(register).toHaveBeenCalledWith('Ada', 'ada@example.com', 'secret1')
+  })
+
+  it('shows the verification notice and can resend the email', async () => {
+    const user = userEvent.setup()
+    register.mockResolvedValue({ email: 'ada@example.com', requiresEmailVerification: true })
+    resendVerification.mockResolvedValue({})
+    await fillForm('secret1')
+
+    expect(await screen.findByRole('heading', { name: 'Revisa tu correo' })).toBeInTheDocument()
+    expect(screen.getByText(/ada@example\.com/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Reenviar correo de verificación' }))
+
+    expect(resendVerification).toHaveBeenCalledWith('ada@example.com')
+    expect(await screen.findByText(/te enviamos un nuevo enlace/i)).toBeInTheDocument()
   })
 })

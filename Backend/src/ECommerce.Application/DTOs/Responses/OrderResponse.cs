@@ -8,5 +8,7 @@ public record OrderResponse(
     DateTime UpdatedAt,
     AddressResponse Address,
     OrderStatus Status,
-    IReadOnlyCollection<OrderItemResponse> Items
+    IReadOnlyCollection<OrderItemResponse> Items,
+    decimal Total,
+    string Currency
 );
