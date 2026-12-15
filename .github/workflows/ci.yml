@@ -27,6 +27,8 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      backend_deploy: ${{ steps.filter.outputs.backend_deploy }}
+      frontend_deploy: ${{ steps.filter.outputs.frontend_deploy }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,6 +47,10 @@ jobs:
             frontend:
               - 'Frontend-astro/**'
               - '.github/workflows/ci.yml'
+            backend_deploy:
+              - 'Backend/**'
+            frontend_deploy:
+              - 'Frontend-astro/**'
 
   backend:
     name: Backend
@@ -113,3 +119,39 @@ jobs:
       - name: Build storefront image
         if: needs.changes.outputs.frontend == 'true'
         run: docker build --tag ecommerce-frontend:ci --file Frontend-astro/Dockerfile Frontend-astro
+
+  deploy-backend:
+    name: Deploy API to Fly.io
+    needs: [changes, backend, docker-build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.backend_deploy == 'true' && needs.backend.result == 'success' && needs['docker-build'].result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy API
+        working-directory: Backend
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_API }}
+        run: flyctl deploy --remote-only --config fly.toml
+
+  deploy-frontend:
+    name: Deploy storefront to Fly.io
+    needs: [changes, frontend, docker-build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.frontend_deploy == 'true' && needs.frontend.result == 'success' && needs['docker-build'].result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy storefront
+        working-directory: Frontend-astro
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN_FRONTEND }}
+        run: flyctl deploy --remote-only --config fly.toml
