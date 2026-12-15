@@ -109,10 +109,10 @@ describe('Orders', () => {
     fireEvent.change(screen.getByLabelText('Uso del CFDI'), { target: { value: 'G03' } })
     fireEvent.change(screen.getByLabelText('Forma de pago registrada'), { target: { value: '03' } })
     fireEvent.change(screen.getByLabelText('Correo para recibir la factura'), { target: { value: 'cliente@example.com' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Generar vista previa' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar solicitud' }))
 
-    expect(await screen.findByText('Vista previa generada')).toBeInTheDocument()
-    expect(screen.getByText('Modo simulación: esta vista no está timbrada por un PAC/SAT y no tiene validez fiscal.')).toBeInTheDocument()
+    expect(await screen.findByText('Previsualización fiscal')).toBeInTheDocument()
+    expect(screen.getByText('Previsualización informativa. La factura con validez fiscal estará disponible después de su timbrado por un PAC autorizado.')).toBeInTheDocument()
     expect(requestCfdi).toHaveBeenCalledWith({
       orderId: '12345678-abcd',
       rfc: 'XAXX010101000',
