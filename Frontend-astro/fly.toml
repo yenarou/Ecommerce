@@ -11,6 +11,7 @@ primary_region = 'sjc'
 
   [build.args]
     PUBLIC_API_URL = 'https://hilo-y-alma-api.fly.dev/graphql'
+    PUBLIC_MP_PUBLIC_KEY = 'APP_USR-ac6b9767-54c7-4cef-907c-c25ffba04748'
     SITE_URL = 'https://hilo-y-alma.fly.dev'
 
 [env]

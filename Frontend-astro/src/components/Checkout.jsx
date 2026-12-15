@@ -30,16 +30,25 @@ export default function Checkout({ locale = 'es' }) {
   const [form, setForm] = useState(initialForm)
   const [placed, setPlaced] = useState(false)
   const [orderInfo, setOrderInfo] = useState(null)
+  const [mercadoPagoReady, setMercadoPagoReady] = useState(false)
+  const mpPublicKey = import.meta.env.PUBLIC_MP_PUBLIC_KEY
+  const mercadoPagoStatus = mpPublicKey
+    ? locale === 'en' ? 'Loading the card payment form…' : 'Cargando el formulario de pago…'
+    : locale === 'en' ? 'Card payments are temporarily unavailable.' : 'El pago con tarjeta no está disponible por el momento.'
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
 
   useEffect(() => {
-    if (import.meta.env.PUBLIC_MP_PUBLIC_KEY) {
-      initMercadoPago(import.meta.env.PUBLIC_MP_PUBLIC_KEY, {
-        locale: locale === 'en' ? 'en-US' : 'es-MX',
-      })
+    if (!mpPublicKey) {
+      setMercadoPagoReady(false)
+      return
     }
-  }, [locale])
+
+    initMercadoPago(mpPublicKey, {
+      locale: locale === 'en' ? 'en-US' : 'es-MX',
+    })
+    setMercadoPagoReady(true)
+  }, [locale, mpPublicKey])
 
   //direccion en cache
   const userId = user?.id || user?.email || null
@@ -236,11 +245,15 @@ export default function Checkout({ locale = 'es' }) {
       <div className="container checkout-page">
         <h1 className="checkout-page__title">{t('chk.pagoTarjeta')}</h1>
         <p>{t('chk.totalPagar')}: ${orderInfo.total.toFixed(2)} MXN</p>
-        <CardPayment
-          initialization={{ amount: orderInfo.total, payer: { email: form.email } }}
-          onSubmit={handleCardSubmit}
-          onError={(e) => console.error(e)}
-        />
+        {mercadoPagoReady ? (
+          <CardPayment
+            initialization={{ amount: orderInfo.total, payer: { email: form.email } }}
+            onSubmit={handleCardSubmit}
+            onError={(e) => console.error(e)}
+          />
+        ) : (
+          <p role="alert">{mercadoPagoStatus}</p>
+        )}
       </div>
     )
   }
