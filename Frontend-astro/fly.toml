@@ -1,0 +1,38 @@
+# fly.toml app configuration file generated for hilo-y-alma on 2026-12-14T23:34:06-06:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'hilo-y-alma'
+primary_region = 'sjc'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+  [build.args]
+    PUBLIC_API_URL = 'https://hilo-y-alma-api.fly.dev/graphql'
+    SITE_URL = 'https://hilo-y-alma.fly.dev'
+
+[env]
+  API_INTERNAL_URL = 'https://hilo-y-alma-api.fly.dev/graphql'
+  HOST = '0.0.0.0'
+  PORT = '80'
+
+[http_service]
+  internal_port = 80
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = '30s'
+    timeout = '10s'
+    grace_period = '30s'
+    method = 'GET'
+    path = '/favicon.svg'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
