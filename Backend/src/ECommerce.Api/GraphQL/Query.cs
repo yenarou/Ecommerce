@@ -4,6 +4,7 @@ using ECommerce.Application.UseCases.Checkout;
 using ECommerce.Application.UseCases.Admin.Inventory;
 using ECommerce.Application.UseCases.Admin.Products;
 using ECommerce.Application.UseCases.Admin.Orders;
+using HotChocolate.CostAnalysis.Types;
 
 namespace ECommerce.Api.GraphQL;
 
@@ -66,13 +67,16 @@ public class Query
         return await useCase.Execute();
     }
 
-    public async Task<ICollection<OrderResponse>> GetOrders(
-        [Service] GetUserOrderHistoryUseCase useCase)
-    {
-        var orders = await useCase.Execute();
-
-        return orders;
-    }
+    [ListSize(
+        AssumedSize = GetUserOrderHistoryUseCase.MaxPageSize,
+        SlicingArguments = new[] { "take" },
+        SlicingArgumentDefaultValue = GetUserOrderHistoryUseCase.MaxPageSize,
+        RequireOneSlicingArgument = false)]
+    public Task<ICollection<OrderResponse>> GetOrders(
+        [Service] GetUserOrderHistoryUseCase useCase,
+        int skip = 0,
+        int take = GetUserOrderHistoryUseCase.MaxPageSize) =>
+        useCase.Execute(skip, take);
     
     public async Task<CartResponse> GetCart(GetActiveCartUseCase useCase)
     {

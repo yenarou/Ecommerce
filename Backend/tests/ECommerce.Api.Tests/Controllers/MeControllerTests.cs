@@ -77,6 +77,7 @@ public class MeControllerTests
         Assert.Equal(user.Id, profile.GetProperty("userId").GetGuid());
         Assert.Equal(user.Name, profile.GetProperty("username").GetString());
         Assert.Equal(user.Email.Value, profile.GetProperty("email").GetString());
+        Assert.False(profile.GetProperty("emailVerified").GetBoolean());
     }
 
     private static MeController CreateController(

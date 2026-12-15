@@ -2,14 +2,20 @@ import { gql } from './client'
 import { useAuth } from '../stores/auth'
 import { fetchProductById } from './catalog'
 
-export async function getOrders(token = useAuth.getState().user?.token) {
+export const ORDER_HISTORY_PAGE_SIZE = 10
+
+export async function getOrders(
+  token = useAuth.getState().user?.token,
+  skip = 0,
+  take = ORDER_HISTORY_PAGE_SIZE,
+) {
   if (!token) {
     throw new Error('Debes iniciar sesión para consultar tus órdenes')
   }
 
   const query = `
-    query Orders {
-      orders {
+    query Orders($skip: Int!, $take: Int!) {
+      orders(skip: $skip, take: $take) {
         id
         createdAt
         updatedAt
@@ -39,7 +45,7 @@ export async function getOrders(token = useAuth.getState().user?.token) {
     }
   `
 
-  const data = await gql(query, {}, { Authorization: `Bearer ${token}` })
+  const data = await gql(query, { skip, take }, { Authorization: `Bearer ${token}` })
   const productIds = [...new Set(
     data.orders.flatMap((order) => order.items.map((item) => item.productId)),
   )]

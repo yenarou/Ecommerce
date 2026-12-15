@@ -29,6 +29,12 @@ public class LoginWithEmailUseCase(
             throw new EmailNotVerifiedException(existingUser.Email.Value);
 
         var token = tokenService.Generate(existingUser);
-        return new AuthResponse(token, existingUser.Id, existingUser.Name, existingUser.Role.ToString(), existingUser.Email.Value);
+        return new AuthResponse(
+            token,
+            existingUser.Id,
+            existingUser.Name,
+            existingUser.Role.ToString(),
+            existingUser.Email.Value,
+            existingUser.EmailVerified);
     }
 }

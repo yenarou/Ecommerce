@@ -23,8 +23,19 @@ public class LoginAdminUseCase(IPasswordHasher passwordHasher, ITokenService tok
             throw new UnauthorizedAccessException("El usuario no es administrador.");
         }
 
+        if (!user.EmailVerified)
+        {
+            throw new EmailNotVerifiedException(user.Email.Value);
+        }
+
         var token = tokenService.Generate(user);
 
-        return new AuthResponse(token, user.Id, user.Name, user.Role.ToString());
+        return new AuthResponse(
+            token,
+            user.Id,
+            user.Name,
+            user.Role.ToString(),
+            user.Email.Value,
+            user.EmailVerified);
     }
 }

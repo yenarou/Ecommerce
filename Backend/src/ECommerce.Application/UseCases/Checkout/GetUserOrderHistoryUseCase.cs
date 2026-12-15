@@ -8,11 +8,21 @@ namespace ECommerce.Application.UseCases.Checkout;
 
 public class GetUserOrderHistoryUseCase(ICurrentUser currentUser, IOrderRepository orderRepository, IProductRepository productRepository)
 {
-    public async Task<ICollection<OrderResponse>> Execute()
+    public const int MaxPageSize = 10;
+
+    public async Task<ICollection<OrderResponse>> Execute(int skip = 0, int take = MaxPageSize)
     {
+        if (skip < 0)
+            throw new ArgumentOutOfRangeException(nameof(skip), "Skip cannot be negative.");
+
+        if (take is < 1 or > MaxPageSize)
+            throw new ArgumentOutOfRangeException(
+                nameof(take),
+                $"Take must be between 1 and {MaxPageSize}.");
+
         var user = await currentUser.GetUserAsync();
 
-        var orders = await orderRepository.GetByUserId(user.Id);
+        var orders = await orderRepository.GetByUserId(user.Id, skip, take);
 
         foreach (var order in orders)
         {

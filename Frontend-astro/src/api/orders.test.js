@@ -6,7 +6,7 @@ vi.mock('./catalog', () => ({ fetchProductById: vi.fn() }))
 import { gql } from './client'
 import { fetchProductById } from './catalog'
 import { useAuth } from '../stores/auth'
-import { createOrder, getOrders, payOrder } from './orders'
+import { createOrder, getOrders, ORDER_HISTORY_PAGE_SIZE, payOrder } from './orders'
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -31,9 +31,10 @@ describe('orders API', () => {
 
     expect(gql).toHaveBeenCalledWith(
       expect.any(String),
-      {},
+      { skip: 0, take: ORDER_HISTORY_PAGE_SIZE },
       { Authorization: 'Bearer session-token' },
     )
+    expect(gql.mock.calls[0][0]).toContain('orders(skip: $skip, take: $take)')
     expect(fetchProductById.mock.calls.map(([id]) => id)).toEqual(['p-1', 'p-2'])
     expect(orders[0].items[0].product).toEqual({ id: 'p-1', name: 'Product p-1' })
     expect(orders[1].items[0].product.id).toBe('p-1')

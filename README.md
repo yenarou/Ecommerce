@@ -40,7 +40,7 @@ En Railway, configura además `ApiBaseUrl=https://<dominio-backend>` en el backe
 
 Para iniciar sesión con Google en Railway, configura `Google__ClientId`, `Google__ClientSecret`, `Google__WebRedirectUri` y `Google__ApiRedirectUri` en el backend. `Google__WebRedirectUri` debe ser `https://<dominio-backend>/api/v1/auth/google/callback` y registrarse exactamente como URI de redirección autorizada en Google Cloud. `Google__ApiRedirectUri` debe ser `https://<dominio-frontend>/api/auth/callback`.
 
-Para la verificación de correo con SendGrid configura `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `SENDGRID_FROM_NAME` y `FRONTEND_BASE_URL` (el origen público del frontend, por ejemplo `https://tu-tienda.example`, sin `/` final). Las cuentas creadas con correo y contraseña quedan pendientes hasta abrir el enlace de verificación; las cuentas de Google se consideran verificadas automáticamente. Si SendGrid no está configurado, la verificación se omite y se registra un aviso en los logs del backend.
+Para la verificación de correo con SendGrid configura `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `SENDGRID_FROM_NAME` y la URL pública del frontend. En Docker Compose se usa `FRONTEND_BASE_URL` (por ejemplo `https://tu-tienda.example`, sin `/` final); en Fly.io/Railway configura `SendGrid__FrontendBaseUrl` o `FRONTEND_BASE_URL` en el backend. Si no se define, el backend usa `SITE_URL` y, en su defecto, el primer origen de `Cors__AllowedOrigins`. Las cuentas creadas con correo y contraseña quedan pendientes hasta abrir el enlace de verificación; las cuentas de Google se consideran verificadas automáticamente. Si SendGrid no está configurado, la verificación se omite y se registra un aviso en los logs del backend.
 
 ## Arranque
 

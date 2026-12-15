@@ -4,6 +4,8 @@ using ECommerce.Application.UseCases.Checkout;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Repositories;
 using ECommerce.Domain.ValueObjects;
+using HotChocolate.Execution;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 
 namespace ECommerce.Api.Tests.GraphQL;
@@ -40,7 +42,7 @@ public class QueryTests
         Assert.Equal(2, result.Count);
 
         _orderRepositoryMock.Verify(
-            x => x.GetByUserId(user.Id),
+            x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize),
             Times.Once
         );
     }
@@ -70,9 +72,64 @@ public class QueryTests
         Assert.Empty(result);
 
         _orderRepositoryMock.Verify(
-            x => x.GetByUserId(user.Id),
+            x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize),
             Times.Once
         );
+    }
+
+    [Fact]
+    public async Task GetOrders_DefaultPage_ShouldStayWithinGraphQLFieldCostLimit()
+    {
+        var user = User.CreateLocalUser(
+            "papoi",
+            Email.Create("papoi@gmail.com"),
+            "Password123!"
+        );
+
+        _currentUserMock
+            .Setup(x => x.GetUserAsync())
+            .ReturnsAsync(user);
+        _orderRepositoryMock
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
+            .ReturnsAsync([]);
+
+        var services = new ServiceCollection();
+        services.AddSingleton(CreateUseCase());
+        services.AddTransient<GetActiveCartUseCase>();
+        services.AddGraphQLServer().AddQueryType<Query>();
+
+        await using var serviceProvider = services.BuildServiceProvider();
+        var executor = await serviceProvider.GetRequestExecutorAsync();
+        var request = OperationRequestBuilder.New()
+            .SetDocument("""
+                query Orders($skip: Int!, $take: Int!) {
+                  orders(skip: $skip, take: $take) {
+                    id
+                    createdAt
+                    updatedAt
+                    address { street city state zipCode country }
+                    status { value }
+                    total
+                    currency
+                    items {
+                      id
+                      productId
+                      quantity
+                      customization { description isWrap additionalPrice }
+                    }
+                  }
+                }
+                """)
+            .SetVariableValues(new Dictionary<string, object?>
+            {
+                ["skip"] = 0,
+                ["take"] = GetUserOrderHistoryUseCase.MaxPageSize,
+            })
+            .Build();
+
+        var result = Assert.IsType<OperationResult>(await executor.ExecuteAsync(request));
+
+        Assert.Empty(result.Errors);
     }
 
     private Query CreateQuery(User user, ICollection<Order> orders)
@@ -82,7 +139,7 @@ public class QueryTests
             .ReturnsAsync(user);
 
         _orderRepositoryMock
-            .Setup(x => x.GetByUserId(user.Id))
+            .Setup(x => x.GetByUserId(user.Id, 0, GetUserOrderHistoryUseCase.MaxPageSize))
             .ReturnsAsync(orders);
 
         return new Query();

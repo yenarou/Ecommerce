@@ -52,6 +52,12 @@ public class AuthenticateWithGoogleUseCase(
         }
 
         var token = tokenService.Generate(user);
-        return new AuthResponse(token, user.Id, user.Name, user.Role.ToString(), user.Email.Value);
+        return new AuthResponse(
+            token,
+            user.Id,
+            user.Name,
+            user.Role.ToString(),
+            user.Email.Value,
+            user.EmailVerified);
     }
 }
