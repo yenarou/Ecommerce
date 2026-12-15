@@ -14,6 +14,10 @@ Crea un archivo `.env` en la rama principal con:
     MERCADOPAGO_ACCESS_TOKEN=... (credencial de PRUEBA)
     PUBLIC_MP_PUBLIC_KEY=... (clave pública de PRUEBA, de la misma app)
 
+La facturación CFDI usa por defecto un adaptador de simulación. Para conectar un servicio propio que integre un PAC, configura `CFDI_PROVIDER=Http`, `CFDI_ENDPOINT=https://<tu-servicio-de-facturacion>` y `CFDI_API_KEY=<secreto>`. El servicio debe aceptar `POST /issue` con el contrato JSON normalizado enviado por la API, devolver los campos de `CfdiIssueResult` y respetar `Idempotency-Key` (un valor estable por orden). La llave solo debe configurarse como secreto del entorno, nunca en el frontend ni en el repositorio.
+
+La simulación aplica IVA del 16% incluido en el precio como supuesto de demostración, configurable mediante `CFDI_SIMULATION_IVA_RATE`. No valida RFC contra el SAT, no genera XML ni UUID, no timbra y no tiene validez fiscal. Antes de emitir CFDI reales hay que mapear el contrato al PAC elegido y confirmar régimen, claves SAT, impuestos, forma de pago y datos del emisor con contabilidad. La aplicación todavía no persiste el XML/PDF ni el estado de emisión; antes de producción conviene guardar el resultado para que el cliente pueda recuperarlo y conciliarlo. El servicio puente debe aplicar la idempotencia por orden para que reintentar no emita comprobantes duplicados.
+
 Si cambias las claves, reconstruye: `docker compose up -d --build`.
 
 ## Deploy automático en Fly.io

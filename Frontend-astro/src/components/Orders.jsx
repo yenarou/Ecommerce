@@ -1,6 +1,6 @@
 ﻿import { getRelativeLocaleUrl } from 'astro:i18n'
 import { useEffect, useState } from 'react'
-import { getOrders, ORDER_HISTORY_PAGE_SIZE } from '../api/orders'
+import { getOrders, ORDER_HISTORY_PAGE_SIZE, requestCfdi } from '../api/orders'
 import { useAuth } from '../stores/auth'
 import { useTranslations, traducirProducto } from '../i18n/ui.js'
 import { downloadOrderInvoice, openOrderInvoice } from '../lib/invoice'
@@ -32,6 +32,19 @@ export default function Orders({ locale = 'es' }) {
   const [hasMore, setHasMore] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState('')
+  const [activeCfdiOrderId, setActiveCfdiOrderId] = useState(null)
+  const [cfdiForm, setCfdiForm] = useState({
+    rfc: '',
+    legalName: '',
+    taxRegime: '',
+    postalCode: '',
+    cfdiUse: '',
+    paymentForm: '',
+    email: user?.email ?? '',
+  })
+  const [cfdiResults, setCfdiResults] = useState({})
+  const [cfdiErrors, setCfdiErrors] = useState({})
+  const [submittingCfdi, setSubmittingCfdi] = useState(false)
 
   function formatDate(value) {
     return new Date(value).toLocaleDateString(locale === 'en' ? 'en-US' : 'es-MX', {
@@ -95,7 +108,7 @@ export default function Orders({ locale = 'es' }) {
     }
   }
 
-  function handleInvoice(order) {
+  function handleReceipt(order) {
     const options = {
       locale,
       customerName: user?.username ?? '',
@@ -103,6 +116,40 @@ export default function Orders({ locale = 'es' }) {
     }
     if (!openOrderInvoice(order, options)) {
       downloadOrderInvoice(order, options)
+    }
+  }
+
+  function openCfdiForm(order) {
+    setCfdiErrors((current) => ({ ...current, [order.id]: '' }))
+    setActiveCfdiOrderId((current) => current === order.id ? null : order.id)
+    setCfdiForm((current) => ({ ...current, email: user?.email ?? current.email }))
+  }
+
+  function downloadCfdiXml(result, orderId) {
+    if (!result?.xml) return
+    const url = URL.createObjectURL(new Blob([result.xml], { type: 'application/xml;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `cfdi-${String(orderId).slice(0, 8)}.xml`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  async function submitCfdi(event, order) {
+    event.preventDefault()
+    setSubmittingCfdi(true)
+    setCfdiErrors((current) => ({ ...current, [order.id]: '' }))
+
+    try {
+      const result = await requestCfdi({ orderId: order.id, ...cfdiForm })
+      setCfdiResults((current) => ({ ...current, [order.id]: result }))
+      setActiveCfdiOrderId(null)
+    } catch (requestError) {
+      setCfdiErrors((current) => ({ ...current, [order.id]: requestError.message || t('ord.facturaError') }))
+    } finally {
+      setSubmittingCfdi(false)
     }
   }
 
@@ -206,13 +253,146 @@ export default function Orders({ locale = 'es' }) {
                       <button
                         type="button"
                         className="btn"
-                        onClick={() => handleInvoice(order)}
-                        title={t('ord.facturaAyuda')}
+                        onClick={() => handleReceipt(order)}
+                        title={t('ord.reciboAyuda')}
                       >
-                        {t('ord.factura')}
+                        {t('ord.recibo')}
                       </button>
+                      {['Confirmed', 'Shipped', 'Delivered'].includes(status) && (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => openCfdiForm(order)}
+                          aria-expanded={activeCfdiOrderId === order.id}
+                        >
+                          {t('ord.factura')}
+                        </button>
+                      )}
                     </div>
                   </footer>
+
+                  {cfdiResults[order.id] && (
+                    <section className="cfdi-result" aria-live="polite">
+                      <h3>{t('cfdi.success')}</h3>
+                      {!cfdiResults[order.id].isSimulation && <p>{cfdiResults[order.id].message}</p>}
+                      {cfdiResults[order.id].folio && (
+                        <p><strong>{t('cfdi.folio')}:</strong> {cfdiResults[order.id].folio}</p>
+                      )}
+                      {cfdiResults[order.id].uuid && (
+                        <p><strong>{t('cfdi.uuid')}:</strong> {cfdiResults[order.id].uuid}</p>
+                      )}
+                      <dl className="cfdi-result__totals">
+                        <div><dt>{t(cfdiResults[order.id].isSimulation ? 'cfdi.estimatedSubtotal' : 'cfdi.subtotal')}</dt><dd>${Number(cfdiResults[order.id].subtotal).toFixed(2)} MXN</dd></div>
+                        <div><dt>{t(cfdiResults[order.id].isSimulation ? 'cfdi.estimatedTax' : 'cfdi.tax')}</dt><dd>${Number(cfdiResults[order.id].taxAmount).toFixed(2)} MXN</dd></div>
+                        <div><dt>{t('cfdi.estimatedTotal')}</dt><dd>${Number(cfdiResults[order.id].total).toFixed(2)} MXN</dd></div>
+                      </dl>
+                      {cfdiResults[order.id].isSimulation && (
+                        <p className="cfdi-warning" role="note">{t('cfdi.warning')}</p>
+                      )}
+                      {cfdiResults[order.id].xml && (
+                        <button type="button" className="btn" onClick={() => downloadCfdiXml(cfdiResults[order.id], order.id)}>
+                          {t('cfdi.downloadXml')}
+                        </button>
+                      )}
+                      {cfdiResults[order.id].pdfUrl && (
+                        <a className="btn" href={cfdiResults[order.id].pdfUrl} target="_blank" rel="noreferrer">
+                          PDF
+                        </a>
+                      )}
+                    </section>
+                  )}
+
+                  {activeCfdiOrderId === order.id && (
+                    <form className="cfdi-form" onSubmit={(event) => submitCfdi(event, order)}>
+                      <h3>{t('cfdi.formTitle')}</h3>
+                      <p className="cfdi-form__notice" role="note">{t('cfdi.formNotice')}</p>
+                      <div className="cfdi-form__grid">
+                        <label>
+                          {t('cfdi.rfc')}
+                          <input
+                            name="rfc"
+                            autoComplete="off"
+                            maxLength={13}
+                            required
+                            value={cfdiForm.rfc}
+                            onChange={(event) => setCfdiForm((form) => ({ ...form, rfc: event.target.value.toUpperCase() }))}
+                          />
+                        </label>
+                        <label>
+                          {t('cfdi.legalName')}
+                          <input
+                            name="legalName"
+                            autoComplete="organization"
+                            maxLength={254}
+                            required
+                            value={cfdiForm.legalName}
+                            onChange={(event) => setCfdiForm((form) => ({ ...form, legalName: event.target.value }))}
+                          />
+                        </label>
+                        <label>
+                          {t('cfdi.taxRegime')}
+                          <select required value={cfdiForm.taxRegime} onChange={(event) => setCfdiForm((form) => ({ ...form, taxRegime: event.target.value }))}>
+                            <option value="">{t('cfdi.regimePlaceholder')}</option>
+                            {['601', '603', '605', '612', '616', '626'].map((code) => (
+                              <option key={code} value={code}>{t(`cfdi.regime${code}`)}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          {t('cfdi.postalCode')}
+                          <input
+                            name="postalCode"
+                            inputMode="numeric"
+                            autoComplete="postal-code"
+                            pattern="[0-9]{5}"
+                            maxLength={5}
+                            required
+                            value={cfdiForm.postalCode}
+                            onChange={(event) => setCfdiForm((form) => ({ ...form, postalCode: event.target.value.replace(/\D/g, '') }))}
+                          />
+                        </label>
+                        <label>
+                          {t('cfdi.use')}
+                          <select required value={cfdiForm.cfdiUse} onChange={(event) => setCfdiForm((form) => ({ ...form, cfdiUse: event.target.value }))}>
+                            <option value="">{t('cfdi.usePlaceholder')}</option>
+                            {['G01', 'G03', 'I01', 'S01'].map((code) => (
+                              <option key={code} value={code}>{t(`cfdi.use${code}`)}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          {t('cfdi.paymentForm')}
+                          <select required value={cfdiForm.paymentForm} onChange={(event) => setCfdiForm((form) => ({ ...form, paymentForm: event.target.value }))}>
+                            <option value="">{t('cfdi.paymentPlaceholder')}</option>
+                            {['01', '02', '03', '04', '28'].map((code) => (
+                              <option key={code} value={code}>{t(`cfdi.payment${code}`)}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          {t('cfdi.email')}
+                          <input
+                            name="email"
+                            type="email"
+                            autoComplete="email"
+                            maxLength={254}
+                            required
+                            value={cfdiForm.email}
+                            onChange={(event) => setCfdiForm((form) => ({ ...form, email: event.target.value }))}
+                          />
+                        </label>
+                      </div>
+                      {cfdiErrors[order.id] && <p className="cfdi-form__error" role="alert">{cfdiErrors[order.id]}</p>}
+                      <div className="cfdi-form__actions">
+                        <button type="button" className="btn" onClick={() => setActiveCfdiOrderId(null)} disabled={submittingCfdi}>
+                          {t('cfdi.cancel')}
+                        </button>
+                        <button type="submit" className="btn btn-primary" disabled={submittingCfdi}>
+                          {submittingCfdi ? t('cfdi.loading') : t('cfdi.submit')}
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </article>
               )
             })}
