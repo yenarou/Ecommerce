@@ -32,6 +32,10 @@ services:
       MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN:-}
 
       MercadoPago__NotificationUrl: ${MERCADOPAGO_NOTIFICATION_URL:-}
+      Cfdi__Provider: ${CFDI_PROVIDER:-Simulation}
+      Cfdi__SimulationIvaRate: ${CFDI_SIMULATION_IVA_RATE:-0.16}
+      Cfdi__Endpoint: ${CFDI_ENDPOINT:-}
+      Cfdi__ApiKey: ${CFDI_API_KEY:-}
 
     ports:
       - "${BACKEND_PORT:-14001}:8080"

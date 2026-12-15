@@ -20,6 +20,7 @@ using ECommerce.Domain.Repositories;
 using ECommerce.Domain.Services;
 using ECommerce.Domain.ValueObjects;
 using ECommerce.Infrastructure.Auth;
+using ECommerce.Infrastructure.Billing;
 using ECommerce.Infrastructure.Payments;
 using ECommerce.Infrastructure.Persistence.MongoDB.Configuration;
 using ECommerce.Infrastructure.Persistence.MongoDB.Repositories;
@@ -73,6 +74,20 @@ builder.Services.AddScoped<IStockMovementRepository, PostgreSqlStockMovementRepo
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient<IGoogleAuthService, GoogleAuthService>();
 builder.Services.AddHttpClient<IPaymentGateway, MercadoPagoGateway>();
+builder.Services.Configure<CfdiOptions>(builder.Configuration.GetSection("Cfdi"));
+var cfdiProvider = builder.Configuration["Cfdi:Provider"] ?? "Simulation";
+if (cfdiProvider.Equals("Simulation", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddScoped<ICfdiAdapter, SimulatedCfdiAdapter>();
+}
+else if (cfdiProvider.Equals("Http", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddHttpClient<ICfdiAdapter, HttpCfdiAdapter>();
+}
+else
+{
+    throw new InvalidOperationException("Cfdi:Provider must be 'Simulation' or 'Http'.");
+}
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
@@ -110,6 +125,7 @@ builder.Services.AddScoped<UpdateCartUseCase>();
 builder.Services.AddScoped<GetActiveCartUseCase>();
 builder.Services.AddScoped<ConfirmOrderPaymentUseCase>();
 builder.Services.AddScoped<PayOrderUseCase>();
+builder.Services.AddScoped<RequestCfdiUseCase>();
 builder.Services.AddScoped<GetUserOrderHistoryUseCase>();
 
 // Use Cases - Admin Products

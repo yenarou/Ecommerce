@@ -17,7 +17,7 @@ const LABELS = {
     gift: 'Envolver para regalo',
     extra: 'Cargo adicional',
     notes: 'Notas',
-    noteText: 'Este documento es un comprobante de compra y no sustituye un CFDI (factura fiscal). Si necesitas factura fiscal, escríbenos con tus datos fiscales.',
+    noteText: 'Este documento es un comprobante de compra y no sustituye un CFDI (factura fiscal). Puedes solicitar la vista previa CFDI desde el historial de órdenes.',
     thanks: 'Gracias por apoyar el trabajo hecho a mano.',
     statuses: {
       Pending: 'Pendiente',
@@ -45,7 +45,7 @@ const LABELS = {
     gift: 'Gift wrap',
     extra: 'Additional charge',
     notes: 'Notes',
-    noteText: 'This document is a purchase receipt and does not replace a CFDI (Mexican tax invoice). If you need a tax invoice, contact us with your tax details.',
+    noteText: 'This document is a purchase receipt and does not replace a CFDI (Mexican tax invoice). You can request a CFDI preview from your order history.',
     thanks: 'Thank you for supporting handmade work.',
     statuses: {
       Pending: 'Pending',

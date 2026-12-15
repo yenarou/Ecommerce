@@ -95,6 +95,33 @@ export async function createOrder(address) {
   return gql(mutation, variables, headers)
 }
 
+export async function requestCfdi(request) {
+  const mutation = `
+    mutation RequestCfdi($request: RequestCfdiRequestInput!) {
+      requestCfdi(request: $request) {
+        orderId
+        provider
+        status
+        isSimulation
+        folio
+        uuid
+        issuedAt
+        subtotal
+        taxAmount
+        total
+        xml
+        pdfUrl
+        message
+      }
+    }
+  `
+
+  const token = useAuth.getState().user?.token
+  if (!token) throw new Error('Debes iniciar sesión para solicitar factura')
+  const data = await gql(mutation, { request }, { Authorization: `Bearer ${token}` })
+  return data.requestCfdi
+}
+
 export async function payOrder({ orderId, paymentOption, payer, card }) {
   const mutation = `
     mutation PayOrder($request: PayOrderRequestInput!) {
